@@ -38,22 +38,22 @@ export const FireBackground = () => {
         }}
       />
 
-      {/* Dark overlay to make embers pop */}
+      {/* Dark overlay to make embers pop - lighter to show wood */}
       <div 
         className="absolute inset-0"
         style={{
-          background: 'hsl(20, 30%, 5%, 0.55)'
+          background: 'hsl(20, 30%, 5%, 0.3)'
         }}
       />
 
-      {/* Flame shadow effect - wavy dark overlay */}
+      {/* Flame shadow effect - wavy dark overlay from bottom */}
       <div 
         className="absolute inset-0"
         style={{
           background: `
-            radial-gradient(ellipse 60% 40% at 50% 120%, transparent 0%, hsl(15, 40%, 3%, 0.7) 60%),
-            radial-gradient(ellipse 80% 50% at 20% 110%, transparent 0%, hsl(10, 35%, 5%, 0.5) 50%),
-            radial-gradient(ellipse 80% 50% at 80% 110%, transparent 0%, hsl(10, 35%, 5%, 0.5) 50%)
+            radial-gradient(ellipse 60% 30% at 50% 120%, transparent 0%, hsl(15, 40%, 3%, 0.4) 60%),
+            radial-gradient(ellipse 80% 40% at 20% 110%, transparent 0%, hsl(10, 35%, 5%, 0.3) 50%),
+            radial-gradient(ellipse 80% 40% at 80% 110%, transparent 0%, hsl(10, 35%, 5%, 0.3) 50%)
           `
         }}
       />
