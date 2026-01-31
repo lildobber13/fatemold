@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { gamesData, generateRandomName, getRandomClass, generateRandomDetails, GameClass, CharacterDetails } from "@/data/gameData";
+import { getClassEquipment, ClassEquipment } from "@/data/classEquipment";
 import { PixelCard } from "./PixelCard";
 import { GameSelector } from "./GameSelector";
 import { CharacterCard } from "./CharacterCard";
@@ -9,6 +10,7 @@ interface GeneratedCharacter {
   name: string;
   gameClass: GameClass;
   details: CharacterDetails;
+  equipment: ClassEquipment;
 }
 
 export const CharacterRandomizer = () => {
@@ -23,10 +25,12 @@ export const CharacterRandomizer = () => {
     
     // Simulate dice roll animation
     setTimeout(() => {
+      const randomClass = getRandomClass(game);
       const newCharacter: GeneratedCharacter = {
         name: generateRandomName(),
-        gameClass: getRandomClass(game),
+        gameClass: randomClass,
         details: generateRandomDetails(),
+        equipment: getClassEquipment(selectedGame, randomClass.name),
       };
       setCharacter(newCharacter);
       setIsRolling(false);
