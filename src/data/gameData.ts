@@ -33,8 +33,8 @@ export const gamesData: Record<string, GameData> = {
       { name: "Temple Knight", stats: { Vitality: 12, Intelligence: 8, Endurance: 13, Strength: 14, Dexterity: 10, Magic: 8, Faith: 13, Luck: 7 } },
       { name: "Royalty", stats: { Vitality: 8, Intelligence: 13, Endurance: 8, Strength: 9, Dexterity: 12, Magic: 13, Faith: 12, Luck: 7 } },
     ],
-    namePrefix: ["Dark", "Fallen", "Cursed", "Hollow", "Demon", "Soul", "Lost", "Forlorn", "Wretched", "Blessed"],
-    nameSuffix: ["Slayer", "Walker", "Knight", "Hunter", "Seeker", "Born", "Touched", "Sworn", "Bound", "Kin"],
+    namePrefix: ["Aldric", "Theron", "Vaelric", "Morgath", "Seraphel", "Kaelon", "Drusilla", "Vexara", "Isolde", "Grimwald"],
+    nameSuffix: ["Blackthorn", "Ashford", "Ravencrest", "Ironvale", "Shadowmere", "Duskhollow", "Stormwind", "Nightshade", "Emberheart", "Wolfsbane"],
   },
   darkSouls1: {
     name: "Dark Souls",
@@ -52,8 +52,8 @@ export const gamesData: Record<string, GameData> = {
       { name: "Cleric", stats: { Vitality: 11, Attunement: 11, Endurance: 9, Strength: 12, Dexterity: 8, Resistance: 11, Intelligence: 8, Faith: 14 } },
       { name: "Deprived", stats: { Vitality: 11, Attunement: 11, Endurance: 11, Strength: 11, Dexterity: 11, Resistance: 11, Intelligence: 11, Faith: 11 } },
     ],
-    namePrefix: ["Undead", "Hollow", "Chosen", "Cursed", "Dark", "Fire", "Ash", "Ember", "Flame", "Lost"],
-    nameSuffix: ["Bearer", "Walker", "Knight", "Seeker", "Keeper", "Lord", "Kin", "Born", "Touched", "Soul"],
+    namePrefix: ["Roderic", "Gwyndolin", "Artorias", "Ornstein", "Ciaran", "Velka", "Quelana", "Mildred", "Beatrix", "Solaire"],
+    nameSuffix: ["of Astora", "the Undying", "Darkwraith", "of Catarina", "the Sunless", "Firekeeper", "of Thorolund", "the Hollow", "Sunbro", "of Vinheim"],
   },
   darkSouls2: {
     name: "Dark Souls II",
@@ -69,8 +69,8 @@ export const gamesData: Record<string, GameData> = {
       { name: "Explorer", stats: { Vigor: 7, Endurance: 6, Vitality: 9, Attunement: 7, Strength: 6, Dexterity: 6, Adaptability: 12, Intelligence: 5, Faith: 5 } },
       { name: "Deprived", stats: { Vigor: 6, Endurance: 6, Vitality: 6, Attunement: 6, Strength: 6, Dexterity: 6, Adaptability: 6, Intelligence: 6, Faith: 6 } },
     ],
-    namePrefix: ["Bearer", "Cursed", "Hollow", "Forlorn", "Ancient", "Drangleic", "Old", "Dark", "Lost", "Forgotten"],
-    nameSuffix: ["Undead", "Seeker", "Soul", "Throne", "Crown", "King", "Knight", "Lord", "Wanderer", "Heir"],
+    namePrefix: ["Lucatiel", "Benhart", "Vendrick", "Nashandra", "Alsanna", "Raime", "Velstadt", "Gavlan", "Carhillion", "Felkin"],
+    nameSuffix: ["of Mirrah", "the Exiled", "of Jugo", "Ivory King", "of Eleum", "the Fume", "the Royal", "Wheelmaster", "of Lanafir", "the Outcast"],
   },
   darkSouls3: {
     name: "Dark Souls III",
@@ -88,8 +88,8 @@ export const gamesData: Record<string, GameData> = {
       { name: "Cleric", stats: { Vigor: 10, Attunement: 14, Endurance: 9, Vitality: 7, Strength: 12, Dexterity: 8, Intelligence: 7, Faith: 16, Luck: 13 } },
       { name: "Deprived", stats: { Vigor: 10, Attunement: 10, Endurance: 10, Vitality: 10, Strength: 10, Dexterity: 10, Intelligence: 10, Faith: 10, Luck: 10 } },
     ],
-    namePrefix: ["Ashen", "Unkindled", "Lord", "Ember", "Fire", "Dark", "Abyss", "Hollow", "Linked", "Fading"],
-    nameSuffix: ["One", "Seeker", "Lord", "Walker", "Bearer", "Watcher", "Knight", "Soul", "Flame", "Cinder"],
+    namePrefix: ["Siegward", "Anri", "Horace", "Yuria", "Orbeck", "Karla", "Greirat", "Leonhard", "Patches", "Irina"],
+    nameSuffix: ["of Catarina", "of Astora", "the Hushed", "of Londor", "of Vinheim", "the Witch", "the Thief", "Ringfinger", "the Unbreakable", "of Carim"],
   },
   bloodborne: {
     name: "Bloodborne",
@@ -106,8 +106,8 @@ export const gamesData: Record<string, GameData> = {
       { name: "Cruel Fate", stats: { Vitality: 10, Endurance: 12, Strength: 10, Skill: 9, Bloodtinge: 5, Arcane: 14 } },
       { name: "Waste of Skin", stats: { Vitality: 10, Endurance: 9, Strength: 10, Skill: 9, Bloodtinge: 7, Arcane: 9 } },
     ],
-    namePrefix: ["Blood", "Moon", "Dream", "Night", "Beast", "Hunter", "Old", "Pale", "Vile", "Cursed"],
-    nameSuffix: ["Hunter", "Dreamer", "Blood", "Moon", "Beast", "Kin", "Born", "Touched", "Seeker", "Ward"],
+    namePrefix: ["Gehrman", "Eileen", "Djura", "Valtr", "Henriett", "Alfred", "Gascoigne", "Arianna", "Adella", "Gilbert"],
+    nameSuffix: ["the First", "the Crow", "Retired", "Beast Eater", "of Cainhurst", "Executioner", "the Father", "of the Streets", "the Nun", "of Yharnam"],
   },
   eldenRing: {
     name: "Elden Ring",
@@ -125,8 +125,8 @@ export const gamesData: Record<string, GameData> = {
       { name: "Confessor", stats: { Vigor: 10, Mind: 13, Endurance: 10, Strength: 12, Dexterity: 12, Intelligence: 9, Faith: 14, Arcane: 9 } },
       { name: "Wretch", stats: { Vigor: 10, Mind: 10, Endurance: 10, Strength: 10, Dexterity: 10, Intelligence: 10, Faith: 10, Arcane: 10 } },
     ],
-    namePrefix: ["Tarnished", "Elden", "Grace", "Rune", "Erdtree", "Golden", "Scarlet", "Starborn", "Outer", "Fell"],
-    nameSuffix: ["Lord", "Seeker", "Blessed", "Bearer", "Knight", "Maiden", "Kin", "Walker", "Born", "Touched"],
+    namePrefix: ["Melina", "Ranni", "Blaidd", "Iji", "Rogier", "Nepheli", "Diallos", "Millicent", "Tanith", "Patches"],
+    nameSuffix: ["the Kindling", "the Witch", "Halfwolf", "the Smith", "Spellblade", "Loux", "of Hoslow", "the Rotborn", "of Volcano", "the Untethered"],
   },
 };
 
