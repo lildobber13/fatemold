@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { gamesData, generateRandomName, getRandomClass, GameClass } from "@/data/gameData";
+import { gamesData, generateRandomName, getRandomClass, generateRandomDetails, GameClass, CharacterDetails } from "@/data/gameData";
 import { PixelCard } from "./PixelCard";
 import { GameSelector } from "./GameSelector";
 import { CharacterCard } from "./CharacterCard";
@@ -8,6 +8,7 @@ import { RandomizeButton } from "./RandomizeButton";
 interface GeneratedCharacter {
   name: string;
   gameClass: GameClass;
+  details: CharacterDetails;
 }
 
 export const CharacterRandomizer = () => {
@@ -25,6 +26,7 @@ export const CharacterRandomizer = () => {
       const newCharacter: GeneratedCharacter = {
         name: generateRandomName(game),
         gameClass: getRandomClass(game),
+        details: generateRandomDetails(),
       };
       setCharacter(newCharacter);
       setIsRolling(false);
