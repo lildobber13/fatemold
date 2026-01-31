@@ -42,11 +42,11 @@ export const CharacterRandomizer = () => {
     <div className="w-full max-w-md mx-auto space-y-6">
       {/* Title */}
       <div className="text-center mb-8">
-        <h1 className="text-lg text-fire-bright mb-2 leading-relaxed">
-          Souls Character
+        <h1 className="text-xl text-fire-bright mb-2 leading-relaxed">
+          Fatemold
         </h1>
-        <h2 className="text-sm text-parchment">
-          Randomizer
+        <h2 className="text-[8px] text-parchment-dark uppercase tracking-widest">
+          Souls Character Randomizer
         </h2>
         <div className="mt-4 h-1 w-32 mx-auto bg-gradient-to-r from-transparent via-fire-medium to-transparent" />
       </div>
