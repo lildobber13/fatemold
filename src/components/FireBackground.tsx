@@ -38,6 +38,26 @@ export const FireBackground = () => {
         }}
       />
 
+      {/* Dark overlay to make embers pop */}
+      <div 
+        className="absolute inset-0"
+        style={{
+          background: 'hsl(20, 30%, 5%, 0.55)'
+        }}
+      />
+
+      {/* Flame shadow effect - wavy dark overlay */}
+      <div 
+        className="absolute inset-0"
+        style={{
+          background: `
+            radial-gradient(ellipse 60% 40% at 50% 120%, transparent 0%, hsl(15, 40%, 3%, 0.7) 60%),
+            radial-gradient(ellipse 80% 50% at 20% 110%, transparent 0%, hsl(10, 35%, 5%, 0.5) 50%),
+            radial-gradient(ellipse 80% 50% at 80% 110%, transparent 0%, hsl(10, 35%, 5%, 0.5) 50%)
+          `
+        }}
+      />
+
       {/* Pixel grid overlay for enhanced 8-bit effect */}
       <div 
         className="absolute inset-0 opacity-5"
@@ -50,16 +70,16 @@ export const FireBackground = () => {
         }}
       />
 
-      {/* Corner fire glows */}
+      {/* Corner fire glows - brighter against dark overlay */}
       <div 
         className="absolute inset-0 animate-pulse"
         style={{
           animationDuration: '2s',
           background: `
-            radial-gradient(ellipse 35% 35% at 0% 0%, hsl(25, 95%, 50%, 0.4) 0%, transparent 70%),
-            radial-gradient(ellipse 35% 35% at 100% 0%, hsl(30, 90%, 45%, 0.35) 0%, transparent 70%),
-            radial-gradient(ellipse 35% 35% at 0% 100%, hsl(20, 85%, 48%, 0.35) 0%, transparent 70%),
-            radial-gradient(ellipse 35% 35% at 100% 100%, hsl(28, 95%, 52%, 0.4) 0%, transparent 70%)
+            radial-gradient(ellipse 40% 40% at 0% 0%, hsl(25, 100%, 50%, 0.5) 0%, transparent 70%),
+            radial-gradient(ellipse 40% 40% at 100% 0%, hsl(30, 95%, 48%, 0.45) 0%, transparent 70%),
+            radial-gradient(ellipse 40% 40% at 0% 100%, hsl(20, 90%, 50%, 0.45) 0%, transparent 70%),
+            radial-gradient(ellipse 40% 40% at 100% 100%, hsl(28, 100%, 55%, 0.5) 0%, transparent 70%)
           `
         }}
       />
@@ -70,19 +90,19 @@ export const FireBackground = () => {
         style={{
           animation: 'fire-flicker 0.15s ease-in-out infinite alternate',
           background: `
-            radial-gradient(ellipse 25% 25% at 5% 5%, hsl(35, 100%, 60%, 0.25) 0%, transparent 60%),
-            radial-gradient(ellipse 25% 25% at 95% 5%, hsl(40, 95%, 55%, 0.2) 0%, transparent 60%),
-            radial-gradient(ellipse 25% 25% at 5% 95%, hsl(30, 90%, 55%, 0.2) 0%, transparent 60%),
-            radial-gradient(ellipse 25% 25% at 95% 95%, hsl(35, 100%, 58%, 0.25) 0%, transparent 60%)
+            radial-gradient(ellipse 30% 30% at 5% 5%, hsl(35, 100%, 60%, 0.35) 0%, transparent 60%),
+            radial-gradient(ellipse 30% 30% at 95% 5%, hsl(40, 100%, 58%, 0.3) 0%, transparent 60%),
+            radial-gradient(ellipse 30% 30% at 5% 95%, hsl(30, 95%, 58%, 0.3) 0%, transparent 60%),
+            radial-gradient(ellipse 30% 30% at 95% 95%, hsl(35, 100%, 62%, 0.35) 0%, transparent 60%)
           `
         }}
       />
 
-      {/* Subtle vignette */}
+      {/* Vignette */}
       <div 
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse at center, transparent 40%, hsl(20, 30%, 5%, 0.5) 100%)`
+          background: `radial-gradient(ellipse at center, transparent 30%, hsl(15, 40%, 3%, 0.6) 100%)`
         }}
       />
 
