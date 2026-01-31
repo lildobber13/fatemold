@@ -1,5 +1,4 @@
-import Lottie from "lottie-react";
-import diceAnimation from "@/assets/dice-roll.json";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 interface RandomizeButtonProps {
   onClick: () => void;
@@ -8,9 +7,9 @@ interface RandomizeButtonProps {
 
 const DiceIcon = ({ isRolling }: { isRolling: boolean }) => {
   return (
-    <div className="w-8 h-8">
-      <Lottie
-        animationData={diceAnimation}
+    <div className="w-10 h-10">
+      <DotLottieReact
+        src="/animations/dice.lottie"
         loop={isRolling}
         autoplay={isRolling}
         style={{ width: '100%', height: '100%' }}
