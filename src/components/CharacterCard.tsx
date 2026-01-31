@@ -1,4 +1,5 @@
 import { GameClass, GameData, CharacterDetails } from "@/data/gameData";
+import { ClassEquipment, getEquipmentLabel } from "@/data/classEquipment";
 import { StatDisplay } from "./StatDisplay";
 
 interface CharacterCardProps {
@@ -6,6 +7,7 @@ interface CharacterCardProps {
     name: string;
     gameClass: GameClass;
     details?: CharacterDetails;
+    equipment?: ClassEquipment;
   } | null;
   game: GameData;
   isRolling: boolean;
@@ -51,6 +53,18 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
           {character.gameClass.name}
         </p>
       </div>
+
+      {/* Preferred Weapon/Magic */}
+      {character.equipment && (
+        <div className="text-center pb-2 border-b border-wood-light">
+          <p className="text-[8px] text-parchment-dark uppercase tracking-wider mb-1">
+            {getEquipmentLabel(character.equipment.weaponType)}
+          </p>
+          <p className="text-xs text-fire-medium">
+            {character.equipment.weapon}
+          </p>
+        </div>
+      )}
 
       {/* Character Details */}
       {character.details && (
