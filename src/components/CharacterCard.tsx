@@ -5,7 +5,7 @@ interface CharacterCardProps {
   character: {
     name: string;
     gameClass: GameClass;
-    details: CharacterDetails;
+    details?: CharacterDetails;
   } | null;
   game: GameData;
   isRolling: boolean;
@@ -53,19 +53,21 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
       </div>
 
       {/* Character Details */}
-      <div className="bg-wood-dark/30 p-3 pixel-border-inset">
-        <p className="text-[8px] text-fire-medium uppercase tracking-widest mb-2 text-center">
-          Appearance
-        </p>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-          <DetailItem label="Gender" value={character.details.gender} />
-          <DetailItem label="Build" value={character.details.build} />
-          <DetailItem label="Age" value={character.details.age} />
-          <DetailItem label="Eyes" value={character.details.eyeColor} />
-          <DetailItem label="Hair" value={character.details.hairColor} />
-          <DetailItem label="Style" value={character.details.hairStyle} />
+      {character.details && (
+        <div className="bg-wood-dark/30 p-3 pixel-border-inset">
+          <p className="text-[8px] text-fire-medium uppercase tracking-widest mb-2 text-center">
+            Appearance
+          </p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+            <DetailItem label="Gender" value={character.details.gender} />
+            <DetailItem label="Build" value={character.details.build} />
+            <DetailItem label="Age" value={character.details.age} />
+            <DetailItem label="Eyes" value={character.details.eyeColor} />
+            <DetailItem label="Hair" value={character.details.hairColor} />
+            <DetailItem label="Style" value={character.details.hairStyle} />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Stats */}
       <StatDisplay 
