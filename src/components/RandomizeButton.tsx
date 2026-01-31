@@ -1,24 +1,20 @@
+import Lottie from "lottie-react";
+import diceAnimation from "@/assets/dice-roll.json";
+
 interface RandomizeButtonProps {
   onClick: () => void;
   isRolling: boolean;
 }
 
-const PixelCharacter = ({ isRolling }: { isRolling: boolean }) => {
+const DiceIcon = ({ isRolling }: { isRolling: boolean }) => {
   return (
-    <div className={`relative w-6 h-6 ${isRolling ? 'animate-spin' : ''}`} style={{ animationDuration: '0.3s' }}>
-      {/* Simple pixel art character that rolls */}
-      <svg viewBox="0 0 16 16" className="w-full h-full" style={{ imageRendering: 'pixelated' }}>
-        {/* Body */}
-        <rect x="6" y="4" width="4" height="6" fill="currentColor" />
-        {/* Head */}
-        <rect x="5" y="1" width="6" height="4" fill="currentColor" />
-        {/* Arms */}
-        <rect x="3" y="5" width="3" height="2" fill="currentColor" />
-        <rect x="10" y="5" width="3" height="2" fill="currentColor" />
-        {/* Legs */}
-        <rect x="6" y="10" width="2" height="4" fill="currentColor" />
-        <rect x="8" y="10" width="2" height="4" fill="currentColor" />
-      </svg>
+    <div className="w-8 h-8">
+      <Lottie
+        animationData={diceAnimation}
+        loop={isRolling}
+        autoplay={isRolling}
+        style={{ width: '100%', height: '100%' }}
+      />
     </div>
   );
 };
@@ -41,9 +37,9 @@ export const RandomizeButton = ({ onClick, isRolling }: RandomizeButtonProps) =>
       `}
     >
       <span className="inline-flex items-center justify-center gap-3">
-        <PixelCharacter isRolling={isRolling} />
+        <DiceIcon isRolling={isRolling} />
         <span>{isRolling ? 'Rolling...' : 'Roll Character'}</span>
-        <PixelCharacter isRolling={isRolling} />
+        <DiceIcon isRolling={isRolling} />
       </span>
     </button>
   );
