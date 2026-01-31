@@ -177,8 +177,8 @@ export const gamesData: Record<string, GameData> = {
 };
 
 export const generateRandomName = (game: GameData): string => {
-  const allNames = [...game.namePrefix, ...game.nameSuffix];
-  return allNames[Math.floor(Math.random() * allNames.length)];
+  // Only use namePrefix which contains actual single-word names
+  return game.namePrefix[Math.floor(Math.random() * game.namePrefix.length)];
 };
 
 export const getRandomClass = (game: GameData): GameClass => {
