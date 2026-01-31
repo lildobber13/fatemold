@@ -10,20 +10,26 @@ interface Ember {
   size: number;
 }
 
-export const FireBackground = () => {
+interface FireBackgroundProps {
+  isIntense?: boolean;
+}
+
+export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
   const [embers, setEmbers] = useState<Ember[]>([]);
 
   useEffect(() => {
-    const newEmbers: Ember[] = Array.from({ length: 20 }, (_, i) => ({
+    // More embers when intense
+    const emberCount = isIntense ? 50 : 20;
+    const newEmbers: Ember[] = Array.from({ length: emberCount }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
-      delay: Math.random() * 5,
-      duration: 3 + Math.random() * 4,
-      size: 2 + Math.random() * 4,
+      delay: Math.random() * (isIntense ? 2 : 5),
+      duration: isIntense ? 1.5 + Math.random() * 2 : 3 + Math.random() * 4,
+      size: isIntense ? 3 + Math.random() * 6 : 2 + Math.random() * 4,
     }));
     setEmbers(newEmbers);
-  }, []);
+  }, [isIntense]);
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none">
@@ -38,11 +44,13 @@ export const FireBackground = () => {
         }}
       />
 
-      {/* Dark overlay to make embers pop - lighter to show wood */}
+      {/* Dark overlay to make embers pop - lighter when intense */}
       <div 
-        className="absolute inset-0"
+        className="absolute inset-0 transition-all duration-300"
         style={{
-          background: 'hsl(20, 30%, 5%, 0.3)'
+          background: isIntense 
+            ? 'hsl(20, 30%, 5%, 0.15)' 
+            : 'hsl(20, 30%, 5%, 0.3)'
         }}
       />
 
@@ -70,12 +78,17 @@ export const FireBackground = () => {
         }}
       />
 
-      {/* Corner fire glows - brighter against dark overlay */}
+      {/* Corner fire glows - brighter when intense */}
       <div 
-        className="absolute inset-0 animate-pulse"
+        className="absolute inset-0 transition-all duration-300"
         style={{
-          animationDuration: '2s',
-          background: `
+          animation: isIntense ? 'pulse 0.5s ease-in-out infinite' : 'pulse 2s ease-in-out infinite',
+          background: isIntense ? `
+            radial-gradient(ellipse 50% 50% at 0% 0%, hsl(25, 100%, 55%, 0.75) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 50% at 100% 0%, hsl(30, 95%, 53%, 0.7) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 50% at 0% 100%, hsl(20, 90%, 55%, 0.7) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 50% at 100% 100%, hsl(28, 100%, 60%, 0.75) 0%, transparent 70%)
+          ` : `
             radial-gradient(ellipse 40% 40% at 0% 0%, hsl(25, 100%, 50%, 0.5) 0%, transparent 70%),
             radial-gradient(ellipse 40% 40% at 100% 0%, hsl(30, 95%, 48%, 0.45) 0%, transparent 70%),
             radial-gradient(ellipse 40% 40% at 0% 100%, hsl(20, 90%, 50%, 0.45) 0%, transparent 70%),
@@ -84,12 +97,19 @@ export const FireBackground = () => {
         }}
       />
 
-      {/* Secondary fire glow layer for flickering effect */}
+      {/* Secondary fire glow layer for flickering effect - faster when intense */}
       <div 
-        className="absolute inset-0"
+        className="absolute inset-0 transition-all duration-300"
         style={{
-          animation: 'fire-flicker 0.15s ease-in-out infinite alternate',
-          background: `
+          animation: isIntense 
+            ? 'fire-flicker 0.08s ease-in-out infinite alternate' 
+            : 'fire-flicker 0.15s ease-in-out infinite alternate',
+          background: isIntense ? `
+            radial-gradient(ellipse 40% 40% at 5% 5%, hsl(35, 100%, 65%, 0.55) 0%, transparent 60%),
+            radial-gradient(ellipse 40% 40% at 95% 5%, hsl(40, 100%, 63%, 0.5) 0%, transparent 60%),
+            radial-gradient(ellipse 40% 40% at 5% 95%, hsl(30, 95%, 63%, 0.5) 0%, transparent 60%),
+            radial-gradient(ellipse 40% 40% at 95% 95%, hsl(35, 100%, 67%, 0.55) 0%, transparent 60%)
+          ` : `
             radial-gradient(ellipse 30% 30% at 5% 5%, hsl(35, 100%, 60%, 0.35) 0%, transparent 60%),
             radial-gradient(ellipse 30% 30% at 95% 5%, hsl(40, 100%, 58%, 0.3) 0%, transparent 60%),
             radial-gradient(ellipse 30% 30% at 5% 95%, hsl(30, 95%, 58%, 0.3) 0%, transparent 60%),
@@ -98,11 +118,26 @@ export const FireBackground = () => {
         }}
       />
 
-      {/* Vignette */}
+      {/* Center glow burst when intense */}
+      {isIntense && (
+        <div 
+          className="absolute inset-0 animate-pulse"
+          style={{
+            animationDuration: '0.3s',
+            background: `
+              radial-gradient(ellipse 60% 60% at 50% 50%, hsl(30, 100%, 50%, 0.15) 0%, transparent 50%)
+            `
+          }}
+        />
+      )}
+
+      {/* Vignette - slightly reduced when intense */}
       <div 
-        className="absolute inset-0"
+        className="absolute inset-0 transition-all duration-300"
         style={{
-          background: `radial-gradient(ellipse at center, transparent 30%, hsl(15, 40%, 3%, 0.6) 100%)`
+          background: isIntense 
+            ? `radial-gradient(ellipse at center, transparent 40%, hsl(15, 40%, 3%, 0.5) 100%)`
+            : `radial-gradient(ellipse at center, transparent 30%, hsl(15, 40%, 3%, 0.6) 100%)`
         }}
       />
 
@@ -110,17 +145,21 @@ export const FireBackground = () => {
       {embers.map((ember) => (
         <div
           key={ember.id}
-          className="absolute rounded-full"
+          className="absolute rounded-full transition-all duration-300"
           style={{
             left: `${ember.x}%`,
             top: `${ember.y}%`,
             width: `${ember.size}px`,
             height: `${ember.size}px`,
-            backgroundColor: `hsl(${25 + Math.random() * 20}, 100%, ${60 + Math.random() * 20}%)`,
-            boxShadow: `0 0 ${ember.size * 3}px hsl(30, 100%, 50%), 0 0 ${ember.size * 6}px hsl(25, 90%, 40%)`,
+            backgroundColor: isIntense 
+              ? `hsl(${20 + Math.random() * 25}, 100%, ${65 + Math.random() * 25}%)`
+              : `hsl(${25 + Math.random() * 20}, 100%, ${60 + Math.random() * 20}%)`,
+            boxShadow: isIntense 
+              ? `0 0 ${ember.size * 4}px hsl(30, 100%, 55%), 0 0 ${ember.size * 8}px hsl(25, 90%, 45%)`
+              : `0 0 ${ember.size * 3}px hsl(30, 100%, 50%), 0 0 ${ember.size * 6}px hsl(25, 90%, 40%)`,
             animation: `float-ember ${ember.duration}s ease-in-out infinite`,
             animationDelay: `${ember.delay}s`,
-            opacity: 0.8,
+            opacity: isIntense ? 1 : 0.8,
           }}
         />
       ))}
