@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { gamesData, generateRandomName, getRandomClass, generateRandomDetails, GameClass, CharacterDetails } from "@/data/gameData";
 import { getClassEquipment, ClassEquipment } from "@/data/classEquipment";
 import { PixelCard } from "./PixelCard";
@@ -13,10 +13,18 @@ interface GeneratedCharacter {
   equipment: ClassEquipment;
 }
 
-export const CharacterRandomizer = () => {
+interface CharacterRandomizerProps {
+  onRollingChange?: (isRolling: boolean) => void;
+}
+
+export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProps) => {
   const [selectedGame, setSelectedGame] = useState<string>("demonsSouls");
   const [character, setCharacter] = useState<GeneratedCharacter | null>(null);
   const [isRolling, setIsRolling] = useState(false);
+
+  useEffect(() => {
+    onRollingChange?.(isRolling);
+  }, [isRolling, onRollingChange]);
 
   const game = gamesData[selectedGame];
 
