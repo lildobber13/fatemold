@@ -1,24 +1,25 @@
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
+import { useEffect, useRef } from "react";
 
 interface RandomizeButtonProps {
   onClick: () => void;
   isRolling: boolean;
 }
 
-const DiceIcon = ({ isRolling }: { isRolling: boolean }) => {
-  return (
-    <div className="w-10 h-10">
-      <DotLottieReact
-        src="/animations/dice.lottie"
-        loop={isRolling}
-        autoplay={isRolling}
-        style={{ width: '100%', height: '100%' }}
-      />
-    </div>
-  );
-};
-
 export const RandomizeButton = ({ onClick, isRolling }: RandomizeButtonProps) => {
+  const dotLottieRef1 = useRef<any>(null);
+  const dotLottieRef2 = useRef<any>(null);
+
+  useEffect(() => {
+    if (isRolling) {
+      dotLottieRef1.current?.play();
+      dotLottieRef2.current?.play();
+    } else {
+      dotLottieRef1.current?.stop();
+      dotLottieRef2.current?.stop();
+    }
+  }, [isRolling]);
+
   return (
     <button
       onClick={onClick}
@@ -36,9 +37,23 @@ export const RandomizeButton = ({ onClick, isRolling }: RandomizeButtonProps) =>
       `}
     >
       <span className="inline-flex items-center justify-center gap-3">
-        <DiceIcon isRolling={isRolling} />
+        <div className="w-10 h-10">
+          <DotLottieReact
+            src="/animations/dice.lottie"
+            loop
+            dotLottieRefCallback={(ref) => { dotLottieRef1.current = ref; }}
+            style={{ width: '100%', height: '100%' }}
+          />
+        </div>
         <span>{isRolling ? 'Rolling...' : 'Roll Character'}</span>
-        <DiceIcon isRolling={isRolling} />
+        <div className="w-10 h-10">
+          <DotLottieReact
+            src="/animations/dice.lottie"
+            loop
+            dotLottieRefCallback={(ref) => { dotLottieRef2.current = ref; }}
+            style={{ width: '100%', height: '100%' }}
+          />
+        </div>
       </span>
     </button>
   );
