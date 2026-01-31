@@ -75,8 +75,8 @@ export const CharacterRandomizer = () => {
       </PixelCard>
 
       {/* Footer */}
-      <p className="text-center text-[8px] text-ash uppercase tracking-widest">
-        Prepare to Die Edition
+      <p className="text-center text-[8px] text-white uppercase tracking-widest">
+        built by Zach
       </p>
     </div>
   );
