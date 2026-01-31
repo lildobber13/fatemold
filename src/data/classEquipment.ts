@@ -7,72 +7,72 @@ export interface ClassEquipment {
 
 export const classEquipment: Record<string, Record<string, ClassEquipment>> = {
   demonsSouls: {
-    "Soldier": { weapon: "Longsword", weaponType: "melee" },
-    "Knight": { weapon: "Broadsword & Shield", weaponType: "melee" },
-    "Hunter": { weapon: "Longbow", weaponType: "ranged" },
-    "Priest": { weapon: "Mace & Talisman", weaponType: "hybrid" },
-    "Magician": { weapon: "Soul Arrow", weaponType: "magic" },
-    "Wanderer": { weapon: "Falchion", weaponType: "melee" },
-    "Barbarian": { weapon: "Battle Axe", weaponType: "melee" },
+    "Soldier": { weapon: "Sword & Shield", weaponType: "melee" },
+    "Knight": { weapon: "Greatsword", weaponType: "melee" },
+    "Hunter": { weapon: "Bow", weaponType: "ranged" },
+    "Priest": { weapon: "Miracles", weaponType: "magic" },
+    "Magician": { weapon: "Sorcery", weaponType: "magic" },
+    "Wanderer": { weapon: "Curved Sword", weaponType: "melee" },
+    "Barbarian": { weapon: "Greataxe", weaponType: "melee" },
     "Thief": { weapon: "Dagger", weaponType: "melee" },
     "Temple Knight": { weapon: "Halberd", weaponType: "melee" },
-    "Royalty": { weapon: "Soul Ray", weaponType: "magic" },
+    "Royalty": { weapon: "Sorcery", weaponType: "magic" },
   },
   darkSouls1: {
-    "Warrior": { weapon: "Longsword", weaponType: "melee" },
-    "Knight": { weapon: "Broadsword & Shield", weaponType: "melee" },
-    "Wanderer": { weapon: "Scimitar", weaponType: "melee" },
-    "Thief": { weapon: "Bandit's Knife", weaponType: "melee" },
-    "Bandit": { weapon: "Battle Axe", weaponType: "melee" },
-    "Hunter": { weapon: "Shortbow", weaponType: "ranged" },
-    "Sorcerer": { weapon: "Soul Arrow", weaponType: "magic" },
-    "Pyromancer": { weapon: "Fireball", weaponType: "magic" },
-    "Cleric": { weapon: "Heal & Mace", weaponType: "hybrid" },
+    "Warrior": { weapon: "Straight Sword", weaponType: "melee" },
+    "Knight": { weapon: "Greatsword", weaponType: "melee" },
+    "Wanderer": { weapon: "Curved Sword", weaponType: "melee" },
+    "Thief": { weapon: "Dagger", weaponType: "melee" },
+    "Bandit": { weapon: "Axe", weaponType: "melee" },
+    "Hunter": { weapon: "Bow", weaponType: "ranged" },
+    "Sorcerer": { weapon: "Sorcery", weaponType: "magic" },
+    "Pyromancer": { weapon: "Pyromancy", weaponType: "magic" },
+    "Cleric": { weapon: "Miracles", weaponType: "magic" },
     "Deprived": { weapon: "Club", weaponType: "melee" },
   },
   darkSouls2: {
-    "Warrior": { weapon: "Broadsword", weaponType: "melee" },
-    "Knight": { weapon: "Longsword & Shield", weaponType: "melee" },
-    "Swordsman": { weapon: "Dual Scimitars", weaponType: "melee" },
-    "Bandit": { weapon: "Hand Axe & Shortbow", weaponType: "hybrid" },
-    "Cleric": { weapon: "Lightning Spear", weaponType: "magic" },
-    "Sorcerer": { weapon: "Soul Arrow", weaponType: "magic" },
+    "Warrior": { weapon: "Greatsword", weaponType: "melee" },
+    "Knight": { weapon: "Sword & Shield", weaponType: "melee" },
+    "Swordsman": { weapon: "Dual Blades", weaponType: "melee" },
+    "Bandit": { weapon: "Axe & Bow", weaponType: "hybrid" },
+    "Cleric": { weapon: "Miracles", weaponType: "magic" },
+    "Sorcerer": { weapon: "Sorcery", weaponType: "magic" },
     "Explorer": { weapon: "Dagger", weaponType: "melee" },
-    "Deprived": { weapon: "Handmaid's Ladle", weaponType: "melee" },
+    "Deprived": { weapon: "Fists", weaponType: "melee" },
   },
   darkSouls3: {
-    "Knight": { weapon: "Longsword & Shield", weaponType: "melee" },
-    "Mercenary": { weapon: "Sellsword Twinblades", weaponType: "melee" },
-    "Warrior": { weapon: "Battle Axe", weaponType: "melee" },
-    "Herald": { weapon: "Spear & Heal", weaponType: "hybrid" },
-    "Thief": { weapon: "Dagger & Shortbow", weaponType: "hybrid" },
-    "Assassin": { weapon: "Estoc & Spook", weaponType: "hybrid" },
-    "Sorcerer": { weapon: "Soul Arrow", weaponType: "magic" },
-    "Pyromancer": { weapon: "Fireball", weaponType: "magic" },
-    "Cleric": { weapon: "Force & Mace", weaponType: "hybrid" },
+    "Knight": { weapon: "Sword & Shield", weaponType: "melee" },
+    "Mercenary": { weapon: "Dual Blades", weaponType: "melee" },
+    "Warrior": { weapon: "Axe", weaponType: "melee" },
+    "Herald": { weapon: "Spear & Miracles", weaponType: "hybrid" },
+    "Thief": { weapon: "Dagger & Bow", weaponType: "hybrid" },
+    "Assassin": { weapon: "Thrusting Sword & Sorcery", weaponType: "hybrid" },
+    "Sorcerer": { weapon: "Sorcery", weaponType: "magic" },
+    "Pyromancer": { weapon: "Pyromancy", weaponType: "magic" },
+    "Cleric": { weapon: "Miracles", weaponType: "magic" },
     "Deprived": { weapon: "Club", weaponType: "melee" },
   },
   bloodborne: {
-    "Milquetoast": { weapon: "Saw Cleaver", weaponType: "melee" },
-    "Lone Survivor": { weapon: "Hunter Axe", weaponType: "melee" },
-    "Troubled Childhood": { weapon: "Threaded Cane", weaponType: "melee" },
-    "Violent Past": { weapon: "Saw Cleaver", weaponType: "melee" },
-    "Professional": { weapon: "Threaded Cane", weaponType: "melee" },
-    "Military Veteran": { weapon: "Hunter Axe", weaponType: "melee" },
-    "Noble Scion": { weapon: "Threaded Cane", weaponType: "melee" },
-    "Cruel Fate": { weapon: "Saw Cleaver & Arcane", weaponType: "hybrid" },
-    "Waste of Skin": { weapon: "Bare Fists", weaponType: "melee" },
+    "Milquetoast": { weapon: "Trick Weapon", weaponType: "melee" },
+    "Lone Survivor": { weapon: "Axe", weaponType: "melee" },
+    "Troubled Childhood": { weapon: "Cane", weaponType: "melee" },
+    "Violent Past": { weapon: "Saw Blade", weaponType: "melee" },
+    "Professional": { weapon: "Cane", weaponType: "melee" },
+    "Military Veteran": { weapon: "Axe", weaponType: "melee" },
+    "Noble Scion": { weapon: "Rapier", weaponType: "melee" },
+    "Cruel Fate": { weapon: "Arcane", weaponType: "magic" },
+    "Waste of Skin": { weapon: "Fists", weaponType: "melee" },
   },
   eldenRing: {
-    "Vagabond": { weapon: "Longsword & Halberd", weaponType: "melee" },
-    "Warrior": { weapon: "Dual Scimitars", weaponType: "melee" },
-    "Hero": { weapon: "Battle Axe", weaponType: "melee" },
-    "Bandit": { weapon: "Shortbow & Knife", weaponType: "hybrid" },
-    "Astrologer": { weapon: "Glintstone Pebble", weaponType: "magic" },
-    "Prophet": { weapon: "Catch Flame & Heal", weaponType: "magic" },
-    "Samurai": { weapon: "Uchigatana & Longbow", weaponType: "hybrid" },
-    "Prisoner": { weapon: "Estoc & Magic Glintblade", weaponType: "hybrid" },
-    "Confessor": { weapon: "Broadsword & Urgent Heal", weaponType: "hybrid" },
+    "Vagabond": { weapon: "Sword & Shield", weaponType: "melee" },
+    "Warrior": { weapon: "Dual Blades", weaponType: "melee" },
+    "Hero": { weapon: "Greataxe", weaponType: "melee" },
+    "Bandit": { weapon: "Dagger & Bow", weaponType: "hybrid" },
+    "Astrologer": { weapon: "Sorcery", weaponType: "magic" },
+    "Prophet": { weapon: "Incantations", weaponType: "magic" },
+    "Samurai": { weapon: "Katana & Bow", weaponType: "hybrid" },
+    "Prisoner": { weapon: "Thrusting Sword & Sorcery", weaponType: "hybrid" },
+    "Confessor": { weapon: "Sword & Incantations", weaponType: "hybrid" },
     "Wretch": { weapon: "Club", weaponType: "melee" },
   },
 };
@@ -83,7 +83,7 @@ export const getClassEquipment = (gameKey: string, className: string): ClassEqui
     return gameEquipment[className];
   }
   // Fallback
-  return { weapon: "Bare Fists", weaponType: "melee" };
+  return { weapon: "Fists", weaponType: "melee" };
 };
 
 // Get display label based on weapon type
@@ -93,6 +93,8 @@ export const getEquipmentLabel = (weaponType: 'melee' | 'ranged' | 'magic' | 'hy
       return 'Preferred Magic';
     case 'hybrid':
       return 'Preferred Armament';
+    case 'ranged':
+      return 'Preferred Weapon';
     default:
       return 'Preferred Weapon';
   }
