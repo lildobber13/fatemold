@@ -26,10 +26,11 @@ export const CharacterRandomizer = () => {
     // Simulate dice roll animation
     setTimeout(() => {
       const randomClass = getRandomClass(game);
+      const details = generateRandomDetails();
       const newCharacter: GeneratedCharacter = {
-        name: generateRandomName(),
+        name: generateRandomName(details.gender),
         gameClass: randomClass,
-        details: generateRandomDetails(),
+        details: details,
         equipment: getClassEquipment(selectedGame, randomClass.name),
       };
       setCharacter(newCharacter);
