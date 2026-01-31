@@ -13,9 +13,9 @@ interface CharacterCardProps {
 }
 
 const DetailItem = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex justify-between items-center py-1 border-b border-wood-dark/30 last:border-0">
-    <span className="text-[8px] text-parchment-dark uppercase tracking-wider">{label}</span>
-    <span className="text-[9px] text-parchment">{value}</span>
+  <div className="flex justify-between items-center py-1 border-b border-wood-dark/30 last:border-0 gap-2">
+    <span className="text-[8px] text-parchment-dark uppercase tracking-wider shrink-0">{label}</span>
+    <span className="text-[9px] text-parchment text-right truncate">{value}</span>
   </div>
 );
 
