@@ -1,0 +1,81 @@
+import { useState, useCallback } from "react";
+import { gamesData, generateRandomName, getRandomClass, GameClass } from "@/data/gameData";
+import { PixelCard } from "./PixelCard";
+import { GameSelector } from "./GameSelector";
+import { CharacterCard } from "./CharacterCard";
+import { RandomizeButton } from "./RandomizeButton";
+
+interface GeneratedCharacter {
+  name: string;
+  gameClass: GameClass;
+}
+
+export const CharacterRandomizer = () => {
+  const [selectedGame, setSelectedGame] = useState<string>("darkSouls3");
+  const [character, setCharacter] = useState<GeneratedCharacter | null>(null);
+  const [isRolling, setIsRolling] = useState(false);
+
+  const game = gamesData[selectedGame];
+
+  const handleRandomize = useCallback(() => {
+    setIsRolling(true);
+    
+    // Simulate dice roll animation
+    setTimeout(() => {
+      const newCharacter: GeneratedCharacter = {
+        name: generateRandomName(game),
+        gameClass: getRandomClass(game),
+      };
+      setCharacter(newCharacter);
+      setIsRolling(false);
+    }, 500);
+  }, [game]);
+
+  const handleGameChange = (gameKey: string) => {
+    setSelectedGame(gameKey);
+    setCharacter(null);
+  };
+
+  return (
+    <div className="w-full max-w-md mx-auto space-y-6">
+      {/* Title */}
+      <div className="text-center mb-8">
+        <h1 className="text-lg text-fire-bright mb-2 leading-relaxed">
+          Souls Character
+        </h1>
+        <h2 className="text-sm text-parchment">
+          Randomizer
+        </h2>
+        <div className="mt-4 h-1 w-32 mx-auto bg-gradient-to-r from-transparent via-fire-medium to-transparent" />
+      </div>
+
+      {/* Game Selector Card */}
+      <PixelCard>
+        <GameSelector 
+          selectedGame={selectedGame} 
+          onSelectGame={handleGameChange} 
+        />
+      </PixelCard>
+
+      {/* Randomize Button */}
+      <RandomizeButton 
+        onClick={handleRandomize} 
+        isRolling={isRolling} 
+      />
+
+      {/* Character Display Card */}
+      <PixelCard className="min-h-[300px]">
+        <CharacterCard 
+          character={character} 
+          game={game}
+          isRolling={isRolling}
+        />
+      </PixelCard>
+
+      {/* Footer */}
+      <p className="text-center text-[8px] text-ash uppercase tracking-widest">
+        Prepare to Die Edition
+      </p>
+    </div>
+  );
+};
