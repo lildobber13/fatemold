@@ -14,7 +14,7 @@ interface GeneratedCharacter {
 }
 
 export const CharacterRandomizer = () => {
-  const [selectedGame, setSelectedGame] = useState<string>("darkSouls3");
+  const [selectedGame, setSelectedGame] = useState<string>("demonsSouls");
   const [character, setCharacter] = useState<GeneratedCharacter | null>(null);
   const [isRolling, setIsRolling] = useState(false);
 
