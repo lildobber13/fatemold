@@ -7,6 +7,15 @@ export interface GameClass {
   stats: GameStats;
 }
 
+export interface CharacterDetails {
+  gender: string;
+  hairColor: string;
+  hairStyle: string;
+  eyeColor: string;
+  age: string;
+  build: string;
+}
+
 export interface GameData {
   name: string;
   shortName: string;
@@ -15,6 +24,43 @@ export interface GameData {
   namePrefix: string[];
   nameSuffix: string[];
 }
+
+// Character customization options
+export const genders = ["Male", "Female"];
+
+export const hairColors = [
+  "Raven Black", "Ash Grey", "Silver White", "Auburn", "Copper Red", 
+  "Golden Blonde", "Chestnut Brown", "Midnight Blue", "Blood Red", "Bald"
+];
+
+export const hairStyles = [
+  "Short Cropped", "Long Flowing", "Braided", "Shaved Sides", "Ponytail",
+  "Messy Wild", "Slicked Back", "Topknot", "Shoulder Length", "Bald"
+];
+
+export const eyeColors = [
+  "Steel Grey", "Ocean Blue", "Forest Green", "Amber Gold", "Dark Brown",
+  "Pale White", "Blood Red", "Violet Purple", "Heterochromia", "Milky Blind"
+];
+
+export const ages = [
+  "Young", "Middle-Aged", "Weathered", "Elder", "Ageless"
+];
+
+export const builds = [
+  "Slender", "Average", "Athletic", "Muscular", "Burly", "Gaunt"
+];
+
+export const generateRandomDetails = (): CharacterDetails => {
+  return {
+    gender: genders[Math.floor(Math.random() * genders.length)],
+    hairColor: hairColors[Math.floor(Math.random() * hairColors.length)],
+    hairStyle: hairStyles[Math.floor(Math.random() * hairStyles.length)],
+    eyeColor: eyeColors[Math.floor(Math.random() * eyeColors.length)],
+    age: ages[Math.floor(Math.random() * ages.length)],
+    build: builds[Math.floor(Math.random() * builds.length)],
+  };
+};
 
 export const gamesData: Record<string, GameData> = {
   demonsSouls: {
