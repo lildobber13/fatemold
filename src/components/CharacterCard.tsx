@@ -1,6 +1,5 @@
 import { GameClass, GameData, CharacterDetails } from "@/data/gameData";
 import { ClassEquipment, getEquipmentLabel } from "@/data/classEquipment";
-import { StatDisplay } from "./StatDisplay";
 
 interface CharacterCardProps {
   character: {
@@ -83,11 +82,6 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
         </div>
       )}
 
-      {/* Stats */}
-      <StatDisplay 
-        statNames={game.statNames} 
-        stats={character.gameClass.stats} 
-      />
     </div>
   );
 };
