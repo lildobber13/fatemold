@@ -178,8 +178,8 @@ export const gamesData: Record<string, GameData> = {
 
 import { getRandomFantasyName } from './fantasyNames';
 
-export const generateRandomName = (): string => {
-  return getRandomFantasyName();
+export const generateRandomName = (gender: string): string => {
+  return getRandomFantasyName(gender);
 };
 
 export const getRandomClass = (game: GameData): GameClass => {
