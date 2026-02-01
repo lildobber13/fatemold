@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useRef } from "react";
 import woodTexture from "@/assets/wood-texture.png";
 
 interface Ember {
@@ -10,17 +10,6 @@ interface Ember {
   size: number;
 }
 
-interface FlameGlow {
-  id: number;
-  edge: 'top' | 'bottom' | 'left' | 'right';
-  position: number; // 0-100 along the edge
-  size: number;
-  opacity: number;
-  delay: number;
-  duration: number;
-  drift: number; // how much it moves along the edge
-}
-
 interface FireBackgroundProps {
   isIntense?: boolean;
 }
@@ -28,26 +17,7 @@ interface FireBackgroundProps {
 export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
   const [embers, setEmbers] = useState<Ember[]>([]);
   const [intensityLevel, setIntensityLevel] = useState(0);
-  const [flameGlows, setFlameGlows] = useState<FlameGlow[]>([]);
-
-  // Generate flame glows that move along edges
-  useEffect(() => {
-    const edges: FlameGlow['edge'][] = ['top', 'bottom', 'left', 'right'];
-    const glowCount = 12 + Math.floor(8 * intensityLevel);
-    
-    const newGlows: FlameGlow[] = Array.from({ length: glowCount }, (_, i) => ({
-      id: i,
-      edge: edges[Math.floor(Math.random() * edges.length)],
-      position: Math.random() * 100,
-      size: 15 + Math.random() * 35 + 10 * intensityLevel,
-      opacity: 0.3 + Math.random() * 0.4 + 0.2 * intensityLevel,
-      delay: Math.random() * 5,
-      duration: 2 + Math.random() * 4,
-      drift: 10 + Math.random() * 30,
-    }));
-    
-    setFlameGlows(newGlows);
-  }, [Math.floor(intensityLevel * 3)]); // Update at 3 discrete levels
+  const embersInitialized = useRef(false);
 
   // Smooth fade transition for intensity
   useEffect(() => {
@@ -66,98 +36,58 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
     return () => clearInterval(interval);
   }, [isIntense]);
 
-  // Discretize intensity for ember updates
-  const discreteIntensity = Math.floor(intensityLevel * 5);
-
+  // Initialize embers once only
   useEffect(() => {
-    const baseEmbers = 20;
-    const extraEmbers = Math.floor(30 * intensityLevel);
-    const emberCount = baseEmbers + extraEmbers;
+    if (embersInitialized.current) return;
+    embersInitialized.current = true;
     
+    const emberCount = 35;
     const newEmbers: Ember[] = Array.from({ length: emberCount }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
-      delay: Math.random() * (5 - 3 * intensityLevel),
-      duration: 3 + Math.random() * 4 - 1.5 * intensityLevel,
-      size: 2 + Math.random() * 4 + 2 * intensityLevel,
+      delay: Math.random() * 5,
+      duration: 3 + Math.random() * 4,
+      size: 2 + Math.random() * 4,
     }));
     setEmbers(newEmbers);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [discreteIntensity]);
-
-  // Helper to get flame glow position styles
-  const getFlameStyle = (glow: FlameGlow) => {
-    const baseHue = 20 + Math.random() * 20;
-    const baseLightness = 50 + Math.random() * 15;
-    
-    let positionStyle: React.CSSProperties = {};
-    let gradientDirection = '';
-    
-    switch (glow.edge) {
-      case 'top':
-        positionStyle = { top: 0, left: `${glow.position}%` };
-        gradientDirection = 'to bottom';
-        break;
-      case 'bottom':
-        positionStyle = { bottom: 0, left: `${glow.position}%` };
-        gradientDirection = 'to top';
-        break;
-      case 'left':
-        positionStyle = { left: 0, top: `${glow.position}%` };
-        gradientDirection = 'to right';
-        break;
-      case 'right':
-        positionStyle = { right: 0, top: `${glow.position}%` };
-        gradientDirection = 'to left';
-        break;
-    }
-    
-    const isVertical = glow.edge === 'left' || glow.edge === 'right';
-    
-    return {
-      ...positionStyle,
-      width: isVertical ? `${glow.size}%` : `${glow.size * 1.5}%`,
-      height: isVertical ? `${glow.size * 1.5}%` : `${glow.size}%`,
-      background: `radial-gradient(ellipse at ${glow.edge === 'right' ? '100%' : glow.edge === 'left' ? '0%' : '50%'} ${glow.edge === 'bottom' ? '100%' : glow.edge === 'top' ? '0%' : '50%'}, 
-        hsl(${baseHue}, 100%, ${baseLightness}%, ${glow.opacity}) 0%, 
-        hsl(${baseHue + 10}, 90%, ${baseLightness - 10}%, ${glow.opacity * 0.5}) 40%,
-        transparent 70%)`,
-      transform: 'translate(-50%, -50%)',
-      animation: `flame-dance-${glow.id % 4} ${glow.duration}s ease-in-out infinite`,
-      animationDelay: `${glow.delay}s`,
-    };
-  };
+  }, []);
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none">
-      {/* Custom keyframes for flame movement */}
+      {/* CSS Animations for edge flames */}
       <style>{`
-        @keyframes flame-dance-0 {
-          0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
-          25% { transform: translate(-30%, -50%) scale(1.2); opacity: 0.9; }
-          50% { transform: translate(-50%, -40%) scale(0.8); opacity: 0.5; }
-          75% { transform: translate(-70%, -50%) scale(1.1); opacity: 0.8; }
+        @keyframes flame-edge-1 {
+          0%, 100% { opacity: 0.4; transform: translateX(-50%) scaleY(1); }
+          25% { opacity: 0.7; transform: translateX(-45%) scaleY(1.3); }
+          50% { opacity: 0.5; transform: translateX(-55%) scaleY(0.9); }
+          75% { opacity: 0.8; transform: translateX(-50%) scaleY(1.2); }
         }
-        @keyframes flame-dance-1 {
-          0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; }
-          33% { transform: translate(-40%, -60%) scale(1.3); opacity: 0.4; }
-          66% { transform: translate(-60%, -40%) scale(1); opacity: 0.9; }
+        @keyframes flame-edge-2 {
+          0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleY(1.1); }
+          33% { opacity: 0.8; transform: translateX(-40%) scaleY(1.4); }
+          66% { opacity: 0.4; transform: translateX(-60%) scaleY(0.8); }
         }
-        @keyframes flame-dance-2 {
-          0%, 100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.5; }
-          20% { transform: translate(-50%, -30%) scale(0.7); opacity: 0.8; }
-          40% { transform: translate(-30%, -50%) scale(1.4); opacity: 0.6; }
-          60% { transform: translate(-50%, -70%) scale(0.9); opacity: 0.9; }
-          80% { transform: translate(-70%, -50%) scale(1.2); opacity: 0.5; }
+        @keyframes flame-edge-3 {
+          0%, 100% { opacity: 0.6; transform: translateY(-50%) scaleX(1); }
+          30% { opacity: 0.4; transform: translateY(-40%) scaleX(1.3); }
+          60% { opacity: 0.8; transform: translateY(-55%) scaleX(0.9); }
         }
-        @keyframes flame-dance-3 {
-          0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
-          50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.3; }
+        @keyframes flame-edge-4 {
+          0%, 100% { opacity: 0.5; transform: translateY(-50%) scaleX(1.2); }
+          50% { opacity: 0.7; transform: translateY(-50%) scaleX(0.8); }
         }
-        @keyframes flame-pulse {
-          0%, 100% { opacity: 0.4; transform: scale(1); }
-          50% { opacity: 0.7; transform: scale(1.1); }
+        @keyframes glow-pulse {
+          0%, 100% { opacity: 0.6; filter: blur(30px); }
+          50% { opacity: 0.9; filter: blur(40px); }
+        }
+        @keyframes glow-pulse-slow {
+          0%, 100% { opacity: 0.5; }
+          50% { opacity: 0.8; }
+        }
+        @keyframes float-ember {
+          0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; }
+          50% { transform: translateY(-20px) scale(1.2); opacity: 1; }
         }
       `}</style>
 
@@ -176,19 +106,126 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
       <div 
         className="absolute inset-0"
         style={{
-          background: `hsl(20, 30%, 5%, ${0.3 - 0.15 * intensityLevel})`
+          background: `hsl(20, 30%, 5%, ${0.35 - 0.15 * intensityLevel})`
         }}
       />
 
-      {/* Flame shadow effect */}
+      {/* TOP EDGE FLAMES */}
       <div 
-        className="absolute inset-0"
+        className="absolute top-0 left-[10%] w-[25%] h-[20%]"
         style={{
+          background: 'radial-gradient(ellipse 100% 80% at 50% 0%, hsl(25, 100%, 55%, 0.6) 0%, hsl(30, 90%, 45%, 0.3) 40%, transparent 70%)',
+          filter: 'blur(20px)',
+          animation: 'flame-edge-1 3s ease-in-out infinite',
+        }}
+      />
+      <div 
+        className="absolute top-0 left-[40%] w-[30%] h-[25%]"
+        style={{
+          background: 'radial-gradient(ellipse 100% 70% at 50% 0%, hsl(30, 100%, 50%, 0.7) 0%, hsl(25, 85%, 40%, 0.3) 50%, transparent 75%)',
+          filter: 'blur(25px)',
+          animation: 'flame-edge-2 4s ease-in-out infinite 0.5s',
+        }}
+      />
+      <div 
+        className="absolute top-0 left-[70%] w-[20%] h-[18%]"
+        style={{
+          background: 'radial-gradient(ellipse 100% 90% at 50% 0%, hsl(35, 100%, 58%, 0.5) 0%, hsl(28, 90%, 42%, 0.2) 45%, transparent 70%)',
+          filter: 'blur(18px)',
+          animation: 'flame-edge-1 3.5s ease-in-out infinite 1s',
+        }}
+      />
+
+      {/* BOTTOM EDGE FLAMES */}
+      <div 
+        className="absolute bottom-0 left-[5%] w-[30%] h-[22%]"
+        style={{
+          background: 'radial-gradient(ellipse 100% 80% at 50% 100%, hsl(20, 95%, 52%, 0.65) 0%, hsl(25, 85%, 40%, 0.3) 45%, transparent 75%)',
+          filter: 'blur(22px)',
+          animation: 'flame-edge-2 3.8s ease-in-out infinite 0.3s',
+        }}
+      />
+      <div 
+        className="absolute bottom-0 left-[35%] w-[25%] h-[20%]"
+        style={{
+          background: 'radial-gradient(ellipse 100% 75% at 50% 100%, hsl(28, 100%, 55%, 0.6) 0%, hsl(22, 90%, 42%, 0.25) 50%, transparent 70%)',
+          filter: 'blur(20px)',
+          animation: 'flame-edge-1 4.2s ease-in-out infinite',
+        }}
+      />
+      <div 
+        className="absolute bottom-0 left-[65%] w-[28%] h-[24%]"
+        style={{
+          background: 'radial-gradient(ellipse 100% 85% at 50% 100%, hsl(32, 100%, 50%, 0.7) 0%, hsl(26, 88%, 38%, 0.3) 40%, transparent 70%)',
+          filter: 'blur(24px)',
+          animation: 'flame-edge-2 3.2s ease-in-out infinite 0.8s',
+        }}
+      />
+
+      {/* LEFT EDGE FLAMES */}
+      <div 
+        className="absolute left-0 top-[15%] w-[15%] h-[25%]"
+        style={{
+          background: 'radial-gradient(ellipse 80% 100% at 0% 50%, hsl(22, 95%, 50%, 0.55) 0%, hsl(28, 85%, 38%, 0.25) 45%, transparent 70%)',
+          filter: 'blur(20px)',
+          animation: 'flame-edge-3 4s ease-in-out infinite',
+        }}
+      />
+      <div 
+        className="absolute left-0 top-[45%] w-[18%] h-[30%]"
+        style={{
+          background: 'radial-gradient(ellipse 75% 100% at 0% 50%, hsl(26, 100%, 53%, 0.6) 0%, hsl(30, 90%, 40%, 0.3) 50%, transparent 75%)',
+          filter: 'blur(22px)',
+          animation: 'flame-edge-4 3.5s ease-in-out infinite 0.6s',
+        }}
+      />
+      <div 
+        className="absolute left-0 top-[75%] w-[14%] h-[20%]"
+        style={{
+          background: 'radial-gradient(ellipse 85% 100% at 0% 50%, hsl(30, 100%, 48%, 0.5) 0%, hsl(24, 88%, 36%, 0.2) 40%, transparent 65%)',
+          filter: 'blur(18px)',
+          animation: 'flame-edge-3 4.5s ease-in-out infinite 1.2s',
+        }}
+      />
+
+      {/* RIGHT EDGE FLAMES */}
+      <div 
+        className="absolute right-0 top-[10%] w-[16%] h-[28%]"
+        style={{
+          background: 'radial-gradient(ellipse 80% 100% at 100% 50%, hsl(28, 100%, 52%, 0.6) 0%, hsl(32, 88%, 40%, 0.28) 48%, transparent 72%)',
+          filter: 'blur(21px)',
+          animation: 'flame-edge-4 3.8s ease-in-out infinite 0.4s',
+        }}
+      />
+      <div 
+        className="absolute right-0 top-[40%] w-[14%] h-[25%]"
+        style={{
+          background: 'radial-gradient(ellipse 78% 100% at 100% 50%, hsl(24, 95%, 55%, 0.55) 0%, hsl(28, 85%, 42%, 0.25) 45%, transparent 70%)',
+          filter: 'blur(19px)',
+          animation: 'flame-edge-3 4.2s ease-in-out infinite',
+        }}
+      />
+      <div 
+        className="absolute right-0 top-[70%] w-[17%] h-[22%]"
+        style={{
+          background: 'radial-gradient(ellipse 82% 100% at 100% 50%, hsl(30, 100%, 50%, 0.58) 0%, hsl(26, 90%, 38%, 0.26) 42%, transparent 68%)',
+          filter: 'blur(20px)',
+          animation: 'flame-edge-4 3.4s ease-in-out infinite 0.9s',
+        }}
+      />
+
+      {/* Intensity boost layer - only visible during roll */}
+      <div 
+        className="absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: intensityLevel,
           background: `
-            radial-gradient(ellipse 60% 30% at 50% 120%, transparent 0%, hsl(15, 40%, 3%, 0.4) 60%),
-            radial-gradient(ellipse 80% 40% at 20% 110%, transparent 0%, hsl(10, 35%, 5%, 0.3) 50%),
-            radial-gradient(ellipse 80% 40% at 80% 110%, transparent 0%, hsl(10, 35%, 5%, 0.3) 50%)
-          `
+            radial-gradient(ellipse 50% 40% at 50% 0%, hsl(30, 100%, 55%, 0.4) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 40% at 50% 100%, hsl(25, 95%, 50%, 0.4) 0%, transparent 70%),
+            radial-gradient(ellipse 40% 50% at 0% 50%, hsl(28, 100%, 52%, 0.35) 0%, transparent 70%),
+            radial-gradient(ellipse 40% 50% at 100% 50%, hsl(32, 100%, 54%, 0.35) 0%, transparent 70%)
+          `,
+          filter: 'blur(30px)',
         }}
       />
 
@@ -204,52 +241,15 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
         }}
       />
 
-      {/* Dynamic edge flame glows */}
-      {flameGlows.map((glow) => (
-        <div
-          key={glow.id}
-          className="absolute pointer-events-none"
-          style={getFlameStyle(glow)}
-        />
-      ))}
-
-      {/* Subtle base glow on all edges */}
-      <div 
-        className="absolute inset-0"
-        style={{
-          animation: 'flame-pulse 3s ease-in-out infinite',
-          background: `
-            linear-gradient(to bottom, hsl(25, 100%, 50%, ${0.15 + 0.1 * intensityLevel}) 0%, transparent 15%),
-            linear-gradient(to top, hsl(20, 90%, 45%, ${0.15 + 0.1 * intensityLevel}) 0%, transparent 15%),
-            linear-gradient(to right, hsl(30, 95%, 48%, ${0.12 + 0.08 * intensityLevel}) 0%, transparent 12%),
-            linear-gradient(to left, hsl(28, 100%, 52%, ${0.12 + 0.08 * intensityLevel}) 0%, transparent 12%)
-          `
-        }}
-      />
-
-      {/* Center glow burst - fades in with intensity */}
-      {intensityLevel > 0.1 && (
-        <div 
-          className="absolute inset-0"
-          style={{
-            opacity: intensityLevel,
-            animation: `pulse ${0.3 + 0.2 * (1 - intensityLevel)}s ease-in-out infinite`,
-            background: `
-              radial-gradient(ellipse 60% 60% at 50% 50%, hsl(30, 100%, 50%, ${0.15 * intensityLevel}) 0%, transparent 50%)
-            `
-          }}
-        />
-      )}
-
       {/* Vignette */}
       <div 
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse at center, transparent ${30 + 10 * intensityLevel}%, hsl(15, 40%, 3%, ${0.6 - 0.1 * intensityLevel}) 100%)`
+          background: `radial-gradient(ellipse at center, transparent ${30 + 10 * intensityLevel}%, hsl(15, 40%, 3%, ${0.55 - 0.1 * intensityLevel}) 100%)`
         }}
       />
 
-      {/* Floating fire embers */}
+      {/* Floating fire embers - stable, no re-renders */}
       {embers.map((ember) => (
         <div
           key={ember.id}
@@ -257,13 +257,12 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
           style={{
             left: `${ember.x}%`,
             top: `${ember.y}%`,
-            width: `${ember.size}px`,
-            height: `${ember.size}px`,
-            backgroundColor: `hsl(${25 - 5 * intensityLevel + Math.random() * 20}, 100%, ${60 + 5 * intensityLevel + Math.random() * 20}%)`,
-            boxShadow: `0 0 ${ember.size * (3 + intensityLevel)}px hsl(30, 100%, ${50 + 5 * intensityLevel}%), 0 0 ${ember.size * (6 + 2 * intensityLevel)}px hsl(25, 90%, ${40 + 5 * intensityLevel}%)`,
+            width: `${ember.size + intensityLevel * 2}px`,
+            height: `${ember.size + intensityLevel * 2}px`,
+            backgroundColor: `hsl(28, 100%, 65%)`,
+            boxShadow: `0 0 ${ember.size * 3}px hsl(30, 100%, 50%), 0 0 ${ember.size * 6}px hsl(25, 90%, 40%)`,
             animation: `float-ember ${ember.duration}s ease-in-out infinite`,
             animationDelay: `${ember.delay}s`,
-            opacity: 0.8 + 0.2 * intensityLevel,
           }}
         />
       ))}
