@@ -117,25 +117,41 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.lineTo(outW / 2 + 240, 210);
   ctx.stroke();
 
-  // Main card area
-  const cardX = 60;
-  const cardY = 260;
-  const cardW = outW - cardX * 2;
+  // Calculate content heights first to size the card properly
   const cardPad = 40;
+  const gameNameHeight = 60;
+  const charNameHeight = 60;
+  const dividerHeight = 60;
+  const classSectionHeight = 130;
+  const weaponSectionHeight = 110;
+  const appearanceTitleHeight = 60;
+  const appearanceRowHeight = 70;
+  const appearanceRows = 3;
+  const appearanceBoxPadding = 40;
+  const appearanceBoxHeight = appearanceTitleHeight + (appearanceRows * appearanceRowHeight) + appearanceBoxPadding;
+  
+  const totalContentHeight = cardPad + gameNameHeight + charNameHeight + dividerHeight + 
+                             classSectionHeight + weaponSectionHeight + dividerHeight + 
+                             appearanceBoxHeight + cardPad + 24;
+
+  const cardW = 960;
+  const cardX = (outW - cardW) / 2;
+  const cardH = totalContentHeight;
+  const cardY = 240 + (outH - 240 - cardH) / 2; // Center below header
 
   // Card background with pixel border effect
   ctx.fillStyle = "rgba(26, 18, 11, 0.85)";
-  ctx.fillRect(cardX, cardY, cardW, outH - cardY - 80);
+  ctx.fillRect(cardX, cardY, cardW, cardH);
 
   // Outer border
   ctx.strokeStyle = "rgba(139, 90, 43, 0.6)";
   ctx.lineWidth = 4;
-  ctx.strokeRect(cardX + 2, cardY + 2, cardW - 4, outH - cardY - 84);
+  ctx.strokeRect(cardX + 2, cardY + 2, cardW - 4, cardH - 4);
 
   // Inner border
   ctx.strokeStyle = "rgba(139, 90, 43, 0.3)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(cardX + 10, cardY + 10, cardW - 20, outH - cardY - 100);
+  ctx.strokeRect(cardX + 10, cardY + 10, cardW - 20, cardH - 20);
 
   let currentY = cardY + cardPad + 10;
 
@@ -143,7 +159,7 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.fillStyle = theme.mutedForeground;
   ctx.font = "16px 'Press Start 2P', monospace";
   drawCenteredText(ctx, gameName.toUpperCase(), outW / 2, currentY);
-  currentY += 60;
+  currentY += gameNameHeight;
 
   // Character name (large, glowing orange)
   ctx.fillStyle = theme.primary;
@@ -151,7 +167,7 @@ export const renderFatemoldPortraitCanvas = async ({
   drawCenteredText(ctx, character.name, outW / 2, currentY);
 
   // Bottom border under name
-  currentY += 60;
+  currentY += charNameHeight;
   const divGradient = ctx.createLinearGradient(cardX + cardPad, 0, cardX + cardW - cardPad, 0);
   divGradient.addColorStop(0, "transparent");
   divGradient.addColorStop(0.5, "rgba(139, 90, 43, 0.5)");
@@ -162,7 +178,7 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.moveTo(cardX + cardPad, currentY);
   ctx.lineTo(cardX + cardW - cardPad, currentY);
   ctx.stroke();
-  currentY += 60;
+  currentY += dividerHeight;
 
   // Class section
   ctx.fillStyle = theme.mutedForeground;
