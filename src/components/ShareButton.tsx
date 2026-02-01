@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Download, Check } from "lucide-react";
 import woodTexture from "@/assets/wood-texture.png";
+import fatemoldLogo from "@/assets/fatemold-logo.png";
 import { renderFatemoldPortraitBlob, type ExportCharacter } from "@/lib/export/fatemoldPortrait";
 
 interface ShareButtonProps {
@@ -21,6 +22,7 @@ export const ShareButton = ({ gameName, character, characterName, className }: S
         gameName,
         character,
         woodTextureSrc: woodTexture,
+        logoSrc: fatemoldLogo,
       });
     } catch (error) {
       console.error("Failed to render export:", error);
