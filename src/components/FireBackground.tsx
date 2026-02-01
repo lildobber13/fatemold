@@ -16,20 +16,41 @@ interface FireBackgroundProps {
 
 export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
   const [embers, setEmbers] = useState<Ember[]>([]);
+  const [intensityLevel, setIntensityLevel] = useState(0);
+
+  // Smooth fade transition for intensity
+  useEffect(() => {
+    const targetLevel = isIntense ? 1 : 0;
+    const step = isIntense ? 0.15 : 0.08; // Faster ramp up, slower fade out
+    const interval = setInterval(() => {
+      setIntensityLevel(prev => {
+        const diff = targetLevel - prev;
+        if (Math.abs(diff) < 0.01) {
+          clearInterval(interval);
+          return targetLevel;
+        }
+        return prev + diff * step;
+      });
+    }, 16); // ~60fps
+    return () => clearInterval(interval);
+  }, [isIntense]);
 
   useEffect(() => {
-    // More embers when intense
-    const emberCount = isIntense ? 50 : 20;
+    // Base embers + extra based on intensity
+    const baseEmbers = 20;
+    const extraEmbers = Math.floor(30 * intensityLevel);
+    const emberCount = baseEmbers + extraEmbers;
+    
     const newEmbers: Ember[] = Array.from({ length: emberCount }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
-      delay: Math.random() * (isIntense ? 2 : 5),
-      duration: isIntense ? 1.5 + Math.random() * 2 : 3 + Math.random() * 4,
-      size: isIntense ? 3 + Math.random() * 6 : 2 + Math.random() * 4,
+      delay: Math.random() * (5 - 3 * intensityLevel),
+      duration: 3 + Math.random() * 4 - 1.5 * intensityLevel,
+      size: 2 + Math.random() * 4 + 2 * intensityLevel,
     }));
     setEmbers(newEmbers);
-  }, [isIntense]);
+  }, [Math.floor(intensityLevel * 5)]); // Update embers at 5 discrete steps
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none">
@@ -46,11 +67,9 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
 
       {/* Dark overlay to make embers pop - lighter when intense */}
       <div 
-        className="absolute inset-0 transition-all duration-300"
+        className="absolute inset-0"
         style={{
-          background: isIntense 
-            ? 'hsl(20, 30%, 5%, 0.15)' 
-            : 'hsl(20, 30%, 5%, 0.3)'
+          background: `hsl(20, 30%, 5%, ${0.3 - 0.15 * intensityLevel})`
         }}
       />
 
@@ -80,52 +99,41 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
 
       {/* Corner fire glows - brighter when intense */}
       <div 
-        className="absolute inset-0 transition-all duration-300"
+        className="absolute inset-0"
         style={{
-          animation: isIntense ? 'pulse 0.5s ease-in-out infinite' : 'pulse 2s ease-in-out infinite',
-          background: isIntense ? `
-            radial-gradient(ellipse 50% 50% at 0% 0%, hsl(25, 100%, 55%, 0.75) 0%, transparent 70%),
-            radial-gradient(ellipse 50% 50% at 100% 0%, hsl(30, 95%, 53%, 0.7) 0%, transparent 70%),
-            radial-gradient(ellipse 50% 50% at 0% 100%, hsl(20, 90%, 55%, 0.7) 0%, transparent 70%),
-            radial-gradient(ellipse 50% 50% at 100% 100%, hsl(28, 100%, 60%, 0.75) 0%, transparent 70%)
-          ` : `
-            radial-gradient(ellipse 40% 40% at 0% 0%, hsl(25, 100%, 50%, 0.5) 0%, transparent 70%),
-            radial-gradient(ellipse 40% 40% at 100% 0%, hsl(30, 95%, 48%, 0.45) 0%, transparent 70%),
-            radial-gradient(ellipse 40% 40% at 0% 100%, hsl(20, 90%, 50%, 0.45) 0%, transparent 70%),
-            radial-gradient(ellipse 40% 40% at 100% 100%, hsl(28, 100%, 55%, 0.5) 0%, transparent 70%)
+          animation: `pulse ${2 - 1.5 * intensityLevel}s ease-in-out infinite`,
+          background: `
+            radial-gradient(ellipse ${40 + 10 * intensityLevel}% ${40 + 10 * intensityLevel}% at 0% 0%, hsl(25, 100%, ${50 + 5 * intensityLevel}%, ${0.5 + 0.25 * intensityLevel}) 0%, transparent 70%),
+            radial-gradient(ellipse ${40 + 10 * intensityLevel}% ${40 + 10 * intensityLevel}% at 100% 0%, hsl(30, 95%, ${48 + 5 * intensityLevel}%, ${0.45 + 0.25 * intensityLevel}) 0%, transparent 70%),
+            radial-gradient(ellipse ${40 + 10 * intensityLevel}% ${40 + 10 * intensityLevel}% at 0% 100%, hsl(20, 90%, ${50 + 5 * intensityLevel}%, ${0.45 + 0.25 * intensityLevel}) 0%, transparent 70%),
+            radial-gradient(ellipse ${40 + 10 * intensityLevel}% ${40 + 10 * intensityLevel}% at 100% 100%, hsl(28, 100%, ${55 + 5 * intensityLevel}%, ${0.5 + 0.25 * intensityLevel}) 0%, transparent 70%)
           `
         }}
       />
 
       {/* Secondary fire glow layer for flickering effect - faster when intense */}
       <div 
-        className="absolute inset-0 transition-all duration-300"
+        className="absolute inset-0"
         style={{
-          animation: isIntense 
-            ? 'fire-flicker 0.08s ease-in-out infinite alternate' 
-            : 'fire-flicker 0.15s ease-in-out infinite alternate',
-          background: isIntense ? `
-            radial-gradient(ellipse 40% 40% at 5% 5%, hsl(35, 100%, 65%, 0.55) 0%, transparent 60%),
-            radial-gradient(ellipse 40% 40% at 95% 5%, hsl(40, 100%, 63%, 0.5) 0%, transparent 60%),
-            radial-gradient(ellipse 40% 40% at 5% 95%, hsl(30, 95%, 63%, 0.5) 0%, transparent 60%),
-            radial-gradient(ellipse 40% 40% at 95% 95%, hsl(35, 100%, 67%, 0.55) 0%, transparent 60%)
-          ` : `
-            radial-gradient(ellipse 30% 30% at 5% 5%, hsl(35, 100%, 60%, 0.35) 0%, transparent 60%),
-            radial-gradient(ellipse 30% 30% at 95% 5%, hsl(40, 100%, 58%, 0.3) 0%, transparent 60%),
-            radial-gradient(ellipse 30% 30% at 5% 95%, hsl(30, 95%, 58%, 0.3) 0%, transparent 60%),
-            radial-gradient(ellipse 30% 30% at 95% 95%, hsl(35, 100%, 62%, 0.35) 0%, transparent 60%)
+          animation: `fire-flicker ${0.15 - 0.07 * intensityLevel}s ease-in-out infinite alternate`,
+          background: `
+            radial-gradient(ellipse ${30 + 10 * intensityLevel}% ${30 + 10 * intensityLevel}% at 5% 5%, hsl(35, 100%, ${60 + 5 * intensityLevel}%, ${0.35 + 0.2 * intensityLevel}) 0%, transparent 60%),
+            radial-gradient(ellipse ${30 + 10 * intensityLevel}% ${30 + 10 * intensityLevel}% at 95% 5%, hsl(40, 100%, ${58 + 5 * intensityLevel}%, ${0.3 + 0.2 * intensityLevel}) 0%, transparent 60%),
+            radial-gradient(ellipse ${30 + 10 * intensityLevel}% ${30 + 10 * intensityLevel}% at 5% 95%, hsl(30, 95%, ${58 + 5 * intensityLevel}%, ${0.3 + 0.2 * intensityLevel}) 0%, transparent 60%),
+            radial-gradient(ellipse ${30 + 10 * intensityLevel}% ${30 + 10 * intensityLevel}% at 95% 95%, hsl(35, 100%, ${62 + 5 * intensityLevel}%, ${0.35 + 0.2 * intensityLevel}) 0%, transparent 60%)
           `
         }}
       />
 
-      {/* Center glow burst when intense */}
-      {isIntense && (
+      {/* Center glow burst - fades in with intensity */}
+      {intensityLevel > 0.1 && (
         <div 
-          className="absolute inset-0 animate-pulse"
+          className="absolute inset-0"
           style={{
-            animationDuration: '0.3s',
+            opacity: intensityLevel,
+            animation: `pulse ${0.3 + 0.2 * (1 - intensityLevel)}s ease-in-out infinite`,
             background: `
-              radial-gradient(ellipse 60% 60% at 50% 50%, hsl(30, 100%, 50%, 0.15) 0%, transparent 50%)
+              radial-gradient(ellipse 60% 60% at 50% 50%, hsl(30, 100%, 50%, ${0.15 * intensityLevel}) 0%, transparent 50%)
             `
           }}
         />
@@ -133,11 +141,9 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
 
       {/* Vignette - slightly reduced when intense */}
       <div 
-        className="absolute inset-0 transition-all duration-300"
+        className="absolute inset-0"
         style={{
-          background: isIntense 
-            ? `radial-gradient(ellipse at center, transparent 40%, hsl(15, 40%, 3%, 0.5) 100%)`
-            : `radial-gradient(ellipse at center, transparent 30%, hsl(15, 40%, 3%, 0.6) 100%)`
+          background: `radial-gradient(ellipse at center, transparent ${30 + 10 * intensityLevel}%, hsl(15, 40%, 3%, ${0.6 - 0.1 * intensityLevel}) 100%)`
         }}
       />
 
@@ -145,21 +151,17 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
       {embers.map((ember) => (
         <div
           key={ember.id}
-          className="absolute rounded-full transition-all duration-300"
+          className="absolute rounded-full"
           style={{
             left: `${ember.x}%`,
             top: `${ember.y}%`,
             width: `${ember.size}px`,
             height: `${ember.size}px`,
-            backgroundColor: isIntense 
-              ? `hsl(${20 + Math.random() * 25}, 100%, ${65 + Math.random() * 25}%)`
-              : `hsl(${25 + Math.random() * 20}, 100%, ${60 + Math.random() * 20}%)`,
-            boxShadow: isIntense 
-              ? `0 0 ${ember.size * 4}px hsl(30, 100%, 55%), 0 0 ${ember.size * 8}px hsl(25, 90%, 45%)`
-              : `0 0 ${ember.size * 3}px hsl(30, 100%, 50%), 0 0 ${ember.size * 6}px hsl(25, 90%, 40%)`,
+            backgroundColor: `hsl(${25 - 5 * intensityLevel + Math.random() * 20}, 100%, ${60 + 5 * intensityLevel + Math.random() * 20}%)`,
+            boxShadow: `0 0 ${ember.size * (3 + intensityLevel)}px hsl(30, 100%, ${50 + 5 * intensityLevel}%), 0 0 ${ember.size * (6 + 2 * intensityLevel)}px hsl(25, 90%, ${40 + 5 * intensityLevel}%)`,
             animation: `float-ember ${ember.duration}s ease-in-out infinite`,
             animationDelay: `${ember.delay}s`,
-            opacity: isIntense ? 1 : 0.8,
+            opacity: 0.8 + 0.2 * intensityLevel,
           }}
         />
       ))}
