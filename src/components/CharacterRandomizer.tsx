@@ -101,7 +101,8 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
       {/* Share Buttons - only show when character exists */}
       {character && !isRolling && (
         <ShareButton
-          targetRef={characterCardRef}
+          gameName={game.name}
+          character={character}
           characterName={character.name}
           className="animate-fade-in"
         />
