@@ -4,10 +4,11 @@ import woodTexture from "@/assets/wood-texture.png";
 interface Ember {
   id: number;
   x: number;
-  y: number;
+  startY: number; // Starting position (bottom area)
   delay: number;
   duration: number;
   size: number;
+  isIntenseOnly: boolean; // Only shows during roll
 }
 
 interface FireBackgroundProps {
@@ -36,21 +37,36 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
     return () => clearInterval(interval);
   }, [isIntense]);
 
-  // Initialize embers once only
+  // Initialize embers once only - base embers + intense-only embers
   useEffect(() => {
     if (embersInitialized.current) return;
     embersInitialized.current = true;
     
-    const emberCount = 35;
-    const newEmbers: Ember[] = Array.from({ length: emberCount }, (_, i) => ({
+    // Base embers (always visible)
+    const baseEmberCount = 20;
+    const baseEmbers: Ember[] = Array.from({ length: baseEmberCount }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
-      y: Math.random() * 100,
-      delay: Math.random() * 5,
-      duration: 3 + Math.random() * 4,
-      size: 2 + Math.random() * 4,
+      startY: 85 + Math.random() * 15, // Start near bottom (85-100%)
+      delay: Math.random() * 8,
+      duration: 5 + Math.random() * 4, // 5-9 seconds to rise
+      size: 3 + Math.random() * 5, // 3-8px
+      isIntenseOnly: false,
     }));
-    setEmbers(newEmbers);
+    
+    // Intense-only embers (appear during roll)
+    const intenseEmberCount = 35;
+    const intenseEmbers: Ember[] = Array.from({ length: intenseEmberCount }, (_, i) => ({
+      id: baseEmberCount + i,
+      x: Math.random() * 100,
+      startY: 90 + Math.random() * 10, // Start at very bottom
+      delay: Math.random() * 3, // Faster stagger
+      duration: 4 + Math.random() * 3, // Faster rise
+      size: 4 + Math.random() * 6, // Slightly larger
+      isIntenseOnly: true,
+    }));
+    
+    setEmbers([...baseEmbers, ...intenseEmbers]);
   }, []);
 
   return (
@@ -85,9 +101,48 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
           0%, 100% { opacity: 0.5; }
           50% { opacity: 0.8; }
         }
-        @keyframes float-ember {
-          0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; }
-          50% { transform: translateY(-20px) scale(1.2); opacity: 1; }
+        @keyframes rise-ember {
+          0% { 
+            transform: translateY(0) translateX(0) scale(1); 
+            opacity: 0.9;
+          }
+          15% {
+            opacity: 1;
+          }
+          40% { 
+            transform: translateY(-30vh) translateX(8px) scale(0.7); 
+            opacity: 0.7;
+          }
+          70% {
+            transform: translateY(-55vh) translateX(-5px) scale(0.4);
+            opacity: 0.35;
+          }
+          100% { 
+            transform: translateY(-80vh) translateX(6px) scale(0.15); 
+            opacity: 0;
+          }
+        }
+        @keyframes rise-ember-alt {
+          0% { 
+            transform: translateY(0) translateX(0) scale(1); 
+            opacity: 0.85;
+          }
+          20% {
+            opacity: 1;
+            transform: translateY(-18vh) translateX(-6px) scale(0.85);
+          }
+          50% { 
+            transform: translateY(-40vh) translateX(10px) scale(0.55); 
+            opacity: 0.5;
+          }
+          80% {
+            transform: translateY(-65vh) translateX(-3px) scale(0.25);
+            opacity: 0.2;
+          }
+          100% { 
+            transform: translateY(-85vh) translateX(4px) scale(0.1); 
+            opacity: 0;
+          }
         }
       `}</style>
 
@@ -273,26 +328,32 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
         }}
       />
 
-      {/* Floating fire embers - more dramatic during roll */}
+      {/* Rising fire embers - spawn from bottom, fade as they rise */}
       {embers.map((ember) => {
-        const dynamicSize = ember.size + intensityLevel * 6;
-        const glowMultiplier = 1 + intensityLevel * 1.5;
+        // Hide intense-only embers when not rolling
+        if (ember.isIntenseOnly && intensityLevel < 0.2) return null;
+        
+        const intensityBoost = ember.isIntenseOnly ? intensityLevel : 1;
+        const dynamicSize = ember.size * (1 + intensityLevel * 0.4);
+        const glowMultiplier = 1 + intensityLevel * 0.8;
+        
         return (
           <div
             key={ember.id}
-            className="absolute rounded-full transition-all duration-300"
+            className="absolute rounded-full"
             style={{
               left: `${ember.x}%`,
-              top: `${ember.y}%`,
+              top: `${ember.startY}%`,
               width: `${dynamicSize}px`,
               height: `${dynamicSize}px`,
-              backgroundColor: `hsl(${28 + intensityLevel * 8}, 100%, ${65 + intensityLevel * 10}%)`,
+              backgroundColor: `hsl(${25 + ember.id % 15}, 100%, ${60 + intensityLevel * 12}%)`,
               boxShadow: `
-                0 0 ${ember.size * 3 * glowMultiplier}px hsl(30, 100%, ${50 + intensityLevel * 15}%),
-                0 0 ${ember.size * 6 * glowMultiplier}px hsl(25, 90%, ${40 + intensityLevel * 12}%),
-                0 0 ${ember.size * 10 * glowMultiplier}px hsl(20, 85%, ${30 + intensityLevel * 10}%)
+                0 0 ${ember.size * 2 * glowMultiplier}px hsl(30, 100%, 55%),
+                0 0 ${ember.size * 4 * glowMultiplier}px hsl(25, 95%, 45%),
+                0 0 ${ember.size * 6 * glowMultiplier}px hsl(20, 90%, 35%)
               `,
-              animation: `float-ember ${ember.duration / (1 + intensityLevel * 0.3)}s ease-in-out infinite`,
+              opacity: intensityBoost,
+              animation: `${ember.id % 2 === 0 ? 'rise-ember' : 'rise-ember-alt'} ${ember.duration}s ease-out infinite`,
               animationDelay: `${ember.delay}s`,
             }}
           />
