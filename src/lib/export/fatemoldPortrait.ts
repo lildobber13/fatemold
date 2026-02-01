@@ -97,43 +97,6 @@ export const renderFatemoldPortraitCanvas = async ({
     ctx.fillRect(0, 0, outW, outH);
   }
 
-  // Header: Logo image
-  let headerBottomY = 140;
-  try {
-    const logo = await loadImage(logoSrc);
-    const logoMaxWidth = 800;
-    const logoScale = Math.min(logoMaxWidth / logo.width, 1);
-    const logoW = logo.width * logoScale;
-    const logoH = logo.height * logoScale;
-    const logoX = (outW - logoW) / 2;
-    const logoY = 40;
-    ctx.drawImage(logo, logoX, logoY, logoW, logoH);
-    headerBottomY = logoY + logoH + 10;
-  } catch {
-    // Fallback to text if logo fails to load
-    ctx.fillStyle = theme.primary;
-    ctx.font = "bold 80px 'Press Start 2P', monospace";
-    drawCenteredText(ctx, "FATEMOLD", outW / 2, 100);
-    headerBottomY = 140;
-  }
-
-  // Subtitle (white text)
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "18px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, headerBottomY + 20);
-
-  // Decorative divider
-  const gradient = ctx.createLinearGradient(outW / 2 - 240, 0, outW / 2 + 240, 0);
-  gradient.addColorStop(0, "transparent");
-  gradient.addColorStop(0.5, theme.primary);
-  gradient.addColorStop(1, "transparent");
-  ctx.strokeStyle = gradient;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(outW / 2 - 240, headerBottomY + 60);
-  ctx.lineTo(outW / 2 + 240, headerBottomY + 60);
-  ctx.stroke();
-
   // Calculate content heights first to size the card properly
   const cardPad = 40;
   const gameNameHeight = 60;
@@ -155,8 +118,74 @@ export const renderFatemoldPortraitCanvas = async ({
   const cardW = 960;
   const cardX = (outW - cardW) / 2;
   const cardH = totalContentHeight;
-  const headerAreaHeight = headerBottomY + 80; // Logo + subtitle + divider + spacing
-  const cardY = headerAreaHeight + (outH - headerAreaHeight - cardH) / 2; // Center below header
+  
+  // Position card with some bottom margin
+  const bottomMargin = 60;
+  const cardY = outH - cardH - bottomMargin;
+  
+  // Calculate header area (space above the card)
+  const headerGap = cardY;
+  
+  // Load logo first to get its dimensions for centering
+  let logoW = 0;
+  let logoH = 0;
+  let logoImg: HTMLImageElement | null = null;
+  
+  try {
+    logoImg = await loadImage(logoSrc);
+    const logoMaxWidth = 1000;
+    const logoScale = Math.min(logoMaxWidth / logoImg.width, 1.5);
+    logoW = logoImg.width * logoScale;
+    logoH = logoImg.height * logoScale;
+  } catch {
+    // Will use text fallback
+  }
+  
+  // Calculate total header content height (logo + gap + subtitle + gap + divider)
+  const subtitleFontSize = 24;
+  const logoSubtitleGap = 30;
+  const subtitleDividerGap = 40;
+  const dividerLineHeight = 3;
+  
+  const headerContentHeight = logoImg 
+    ? logoH + logoSubtitleGap + subtitleFontSize + subtitleDividerGap + dividerLineHeight
+    : 100 + logoSubtitleGap + subtitleFontSize + subtitleDividerGap + dividerLineHeight; // fallback text height
+  
+  // Center header content vertically in the gap
+  const headerStartY = (headerGap - headerContentHeight) / 2;
+  
+  // Draw logo
+  let subtitleY: number;
+  if (logoImg) {
+    const logoX = (outW - logoW) / 2;
+    const logoY = headerStartY;
+    ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
+    subtitleY = logoY + logoH + logoSubtitleGap;
+  } else {
+    // Fallback to text if logo fails to load
+    ctx.fillStyle = theme.primary;
+    ctx.font = "bold 100px 'Press Start 2P', monospace";
+    drawCenteredText(ctx, "FATEMOLD", outW / 2, headerStartY + 50);
+    subtitleY = headerStartY + 100 + logoSubtitleGap;
+  }
+
+  // Subtitle (white text)
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `${subtitleFontSize}px 'Press Start 2P', monospace`;
+  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, subtitleY);
+
+  // Decorative divider
+  const dividerY = subtitleY + subtitleDividerGap;
+  const gradient = ctx.createLinearGradient(outW / 2 - 240, 0, outW / 2 + 240, 0);
+  gradient.addColorStop(0, "transparent");
+  gradient.addColorStop(0.5, theme.primary);
+  gradient.addColorStop(1, "transparent");
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = dividerLineHeight;
+  ctx.beginPath();
+  ctx.moveTo(outW / 2 - 240, dividerY);
+  ctx.lineTo(outW / 2 + 240, dividerY);
+  ctx.stroke();
 
   // Card background with pixel border effect
   ctx.fillStyle = "rgba(26, 18, 11, 0.85)";
