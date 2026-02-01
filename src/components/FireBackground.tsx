@@ -104,6 +104,9 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
         @keyframes rise-ember {
           0% { 
             transform: translateY(0) translateX(0) scale(1); 
+            opacity: 0;
+          }
+          5% {
             opacity: 0.9;
           }
           15% {
@@ -125,6 +128,9 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
         @keyframes rise-ember-alt {
           0% { 
             transform: translateY(0) translateX(0) scale(1); 
+            opacity: 0;
+          }
+          5% {
             opacity: 0.85;
           }
           20% {
@@ -141,6 +147,49 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
           }
           100% { 
             transform: translateY(-85vh) translateX(4px) scale(0.1); 
+            opacity: 0;
+          }
+        }
+        @keyframes rise-ember-intense {
+          0% { 
+            transform: translateY(0) translateX(0) scale(1); 
+            opacity: 0;
+          }
+          8% {
+            opacity: 1;
+          }
+          30% { 
+            transform: translateY(-25vh) translateX(12px) scale(0.8); 
+            opacity: 0.85;
+          }
+          60% { 
+            transform: translateY(-50vh) translateX(-8px) scale(0.5); 
+            opacity: 0.5;
+          }
+          100% { 
+            transform: translateY(-90vh) translateX(5px) scale(0.1); 
+            opacity: 0;
+          }
+        }
+        @keyframes rise-ember-intense-alt {
+          0% { 
+            transform: translateY(0) translateX(0) scale(1); 
+            opacity: 0;
+          }
+          10% {
+            opacity: 1;
+            transform: translateY(-8vh) translateX(-10px) scale(0.95);
+          }
+          40% { 
+            transform: translateY(-35vh) translateX(15px) scale(0.65); 
+            opacity: 0.7;
+          }
+          70% {
+            transform: translateY(-60vh) translateX(-6px) scale(0.35);
+            opacity: 0.3;
+          }
+          100% { 
+            transform: translateY(-95vh) translateX(8px) scale(0.08); 
             opacity: 0;
           }
         }
@@ -330,12 +379,24 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
 
       {/* Rising fire embers - spawn from bottom, fade as they rise */}
       {embers.map((ember) => {
-        // Hide intense-only embers when not rolling
-        if (ember.isIntenseOnly && intensityLevel < 0.2) return null;
+        // Hide intense-only embers when not rolling, with gradual fade
+        const isIntenseEmber = ember.isIntenseOnly;
+        const emberOpacity = isIntenseEmber ? Math.min(1, intensityLevel * 2) : 1;
         
-        const intensityBoost = ember.isIntenseOnly ? intensityLevel : 1;
-        const dynamicSize = ember.size * (1 + intensityLevel * 0.4);
-        const glowMultiplier = 1 + intensityLevel * 0.8;
+        if (isIntenseEmber && intensityLevel < 0.05) return null;
+        
+        const dynamicSize = ember.size * (1 + intensityLevel * 0.5);
+        const glowMultiplier = 1 + intensityLevel * 1.2;
+        
+        // Intense embers use faster, more aggressive animations
+        const baseAnimation = ember.id % 2 === 0 ? 'rise-ember' : 'rise-ember-alt';
+        const intenseAnimation = ember.id % 2 === 0 ? 'rise-ember-intense' : 'rise-ember-intense-alt';
+        const animation = isIntenseEmber ? intenseAnimation : baseAnimation;
+        
+        // Faster duration for intense embers
+        const duration = isIntenseEmber 
+          ? ember.duration * (0.6 - intensityLevel * 0.2) // Gets faster as intensity increases
+          : ember.duration;
         
         return (
           <div
@@ -352,8 +413,8 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
                 0 0 ${ember.size * 4 * glowMultiplier}px hsl(25, 95%, 45%),
                 0 0 ${ember.size * 6 * glowMultiplier}px hsl(20, 90%, 35%)
               `,
-              opacity: intensityBoost,
-              animation: `${ember.id % 2 === 0 ? 'rise-ember' : 'rise-ember-alt'} ${ember.duration}s ease-out infinite`,
+              opacity: emberOpacity,
+              animation: `${animation} ${duration}s ease-out infinite`,
               animationDelay: `${ember.delay}s`,
             }}
           />
