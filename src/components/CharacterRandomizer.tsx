@@ -1,6 +1,13 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { gamesData, generateRandomName, getRandomClass, generateRandomDetails, GameClass, CharacterDetails } from "@/data/gameData";
-import { getClassEquipment, ClassEquipment } from "@/data/classEquipment";
+import {
+  gamesData,
+  generateRandomName,
+  getRandomClass,
+  generateRandomDetails,
+  type GameClass,
+  type CharacterDetails,
+} from "@/data/gameData";
+import { getClassEquipment, type ClassEquipment } from "@/data/classEquipment";
 import { PixelCard } from "./PixelCard";
 import { GameSelector } from "./GameSelector";
 import { CharacterCard } from "./CharacterCard";

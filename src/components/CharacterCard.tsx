@@ -1,5 +1,5 @@
-import { GameClass, GameData, CharacterDetails } from "@/data/gameData";
-import { ClassEquipment, getEquipmentLabel } from "@/data/classEquipment";
+import { type GameClass, type GameData, type CharacterDetails } from "@/data/gameData";
+import { type ClassEquipment, getEquipmentLabel } from "@/data/classEquipment";
 
 interface CharacterCardProps {
   character: {
