@@ -96,7 +96,6 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
         <ShareButton
           targetRef={characterCardRef}
           characterName={character.name}
-          gameName={game.name}
           className="animate-fade-in"
         />
       )}
