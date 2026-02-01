@@ -15,6 +15,7 @@ type RenderArgs = {
   gameName: string;
   character: ExportCharacter;
   woodTextureSrc: string;
+  logoSrc: string;
 };
 
 const drawCenteredText = (
@@ -66,6 +67,7 @@ export const renderFatemoldPortraitCanvas = async ({
   gameName,
   character,
   woodTextureSrc,
+  logoSrc,
 }: RenderArgs) => {
   await waitForFonts();
   const theme = getCanvasTheme();
@@ -95,15 +97,30 @@ export const renderFatemoldPortraitCanvas = async ({
     ctx.fillRect(0, 0, outW, outH);
   }
 
-  // Header: "FATEMOLD"
-  ctx.fillStyle = theme.primary;
-  ctx.font = "bold 80px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "FATEMOLD", outW / 2, 100);
+  // Header: Logo image
+  let headerBottomY = 140;
+  try {
+    const logo = await loadImage(logoSrc);
+    const logoMaxWidth = 800;
+    const logoScale = Math.min(logoMaxWidth / logo.width, 1);
+    const logoW = logo.width * logoScale;
+    const logoH = logo.height * logoScale;
+    const logoX = (outW - logoW) / 2;
+    const logoY = 40;
+    ctx.drawImage(logo, logoX, logoY, logoW, logoH);
+    headerBottomY = logoY + logoH + 10;
+  } catch {
+    // Fallback to text if logo fails to load
+    ctx.fillStyle = theme.primary;
+    ctx.font = "bold 80px 'Press Start 2P', monospace";
+    drawCenteredText(ctx, "FATEMOLD", outW / 2, 100);
+    headerBottomY = 140;
+  }
 
-  // Subtitle
-  ctx.fillStyle = theme.mutedForeground;
+  // Subtitle (white text)
+  ctx.fillStyle = "#FFFFFF";
   ctx.font = "18px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, 170);
+  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, headerBottomY + 20);
 
   // Decorative divider
   const gradient = ctx.createLinearGradient(outW / 2 - 240, 0, outW / 2 + 240, 0);
@@ -113,8 +130,8 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.strokeStyle = gradient;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(outW / 2 - 240, 210);
-  ctx.lineTo(outW / 2 + 240, 210);
+  ctx.moveTo(outW / 2 - 240, headerBottomY + 60);
+  ctx.lineTo(outW / 2 + 240, headerBottomY + 60);
   ctx.stroke();
 
   // Calculate content heights first to size the card properly
@@ -138,7 +155,8 @@ export const renderFatemoldPortraitCanvas = async ({
   const cardW = 960;
   const cardX = (outW - cardW) / 2;
   const cardH = totalContentHeight;
-  const cardY = 240 + (outH - 240 - cardH) / 2; // Center below header
+  const headerAreaHeight = headerBottomY + 80; // Logo + subtitle + divider + spacing
+  const cardY = headerAreaHeight + (outH - headerAreaHeight - cardH) / 2; // Center below header
 
   // Card background with pixel border effect
   ctx.fillStyle = "rgba(26, 18, 11, 0.85)";
