@@ -67,11 +67,11 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
 
       {/* Character Details */}
       {character.details && (
-        <div className="bg-wood-dark/30 p-3 pixel-border-inset">
-          <p className="text-[8px] text-fire-medium uppercase tracking-widest mb-2 text-center">
+        <div className="bg-wood-dark/30 p-4 pixel-border-inset">
+          <p className="text-[8px] text-fire-medium uppercase tracking-widest mb-3 text-center">
             Appearance
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2">
             <DetailItem label="Gender" value={character.details.gender} />
             <DetailItem label="Build" value={character.details.build} />
             <DetailItem label="Age" value={character.details.age} />
