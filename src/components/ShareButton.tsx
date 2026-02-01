@@ -34,8 +34,8 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     const outW = 1080;
     const outH = 1920;
     const topPad = 220;    // space for "Fatemold" title at top
-    const sidePad = 80;    // side padding
-    const bottomPad = 200; // space at bottom
+    const sidePad = 40;    // minimal side padding for max card width
+    const bottomPad = 60;  // minimal bottom padding
 
     const out = document.createElement("canvas");
     out.width = outW;
