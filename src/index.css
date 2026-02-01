@@ -5,6 +5,9 @@
   font-display: swap;
 }
 
+/* Fantasy display font for titles */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
