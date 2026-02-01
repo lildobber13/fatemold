@@ -13,7 +13,6 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
   const [showSuccess, setShowSuccess] = useState(false);
 
   const getThemeBackgroundColor = () => {
-    // Our tokens are HSL triples like: "20 14.3% 4.1%".
     const raw = getComputedStyle(document.documentElement)
       .getPropertyValue("--background")
       .trim();
@@ -24,7 +23,9 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     // Social-friendly portrait (9:16)
     const outW = 1080;
     const outH = 1920;
-    const pad = 96; // safe margin to avoid copy getting clipped
+    const topPad = 200;    // space for "Fatemold" title at top
+    const sidePad = 120;   // generous side padding
+    const bottomPad = 180; // space at bottom
 
     const out = document.createElement("canvas");
     out.width = outW;
@@ -33,20 +34,37 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     const ctx = out.getContext("2d");
     if (!ctx) throw new Error("Failed to create canvas context");
 
+    // Fill background
     ctx.fillStyle = getThemeBackgroundColor();
     ctx.fillRect(0, 0, outW, outH);
 
+    // Draw "FATEMOLD" branding at the top
+    ctx.fillStyle = "#f97316"; // fire-bright orange
+    ctx.font = "bold 64px 'Press Start 2P', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("FATEMOLD", outW / 2, 100);
+
+    // Draw a subtle divider line
+    ctx.strokeStyle = "#c2410c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(outW / 2 - 200, 150);
+    ctx.lineTo(outW / 2 + 200, 150);
+    ctx.stroke();
+
+    // Calculate card placement
     const srcW = sourceCanvas.width;
     const srcH = sourceCanvas.height;
 
-    const maxW = outW - pad * 2;
-    const maxH = outH - pad * 2;
+    const maxW = outW - sidePad * 2;
+    const maxH = outH - topPad - bottomPad;
     const scale = Math.min(maxW / srcW, maxH / srcH);
 
     const drawW = Math.round(srcW * scale);
     const drawH = Math.round(srcH * scale);
     const dx = Math.round((outW - drawW) / 2);
-    const dy = Math.round((outH - drawH) / 2);
+    const dy = topPad + Math.round((maxH - drawH) / 2);
 
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(sourceCanvas, dx, dy, drawW, drawH);
