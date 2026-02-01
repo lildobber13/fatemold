@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+import fatemoldLogo from "@/assets/fatemold-logo.png";
 import {
   gamesData,
   generateRandomName,
@@ -64,15 +65,12 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
     <div className="w-full max-w-md mx-auto space-y-6">
       {/* Title */}
       <div className="text-center mb-8">
-        <h1 
-          className="text-3xl md:text-4xl text-fire-bright mb-3 leading-relaxed tracking-wider"
-          style={{ 
-            fontFamily: '"Cinzel Decorative", serif',
-            textShadow: '0 0 20px hsl(28, 100%, 50%), 0 0 40px hsl(20, 90%, 40%), 0 2px 4px hsl(0, 0%, 0%)'
-          }}
-        >
-          Fatemold
-        </h1>
+        <img 
+          src={fatemoldLogo} 
+          alt="Fatemold" 
+          className="h-16 md:h-20 mx-auto mb-3 drop-shadow-lg"
+          style={{ imageRendering: 'pixelated' }}
+        />
         <h2 className="text-[8px] text-parchment-dark uppercase tracking-widest">
           Souls Character Randomizer
         </h2>
