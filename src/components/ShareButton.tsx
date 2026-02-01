@@ -29,6 +29,40 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     });
   };
 
+  const createOffscreenCaptureRoot = (nodeToClone: HTMLElement) => {
+    // Clone into an off-screen, padded container so html2canvas never clips borders/shadows/content.
+    const root = document.createElement("div");
+    root.style.position = "fixed";
+    root.style.left = "-10000px";
+    root.style.top = "0";
+    root.style.zIndex = "-1";
+    root.style.pointerEvents = "none";
+    root.style.padding = "24px";
+
+    const clone = nodeToClone.cloneNode(true) as HTMLElement;
+    clone.style.margin = "0";
+    clone.style.overflow = "visible";
+    clone.style.height = "auto";
+    clone.style.maxHeight = "none";
+    clone.style.width = "auto";
+    clone.style.maxWidth = "none";
+
+    root.appendChild(clone);
+    document.body.appendChild(root);
+
+    return {
+      root,
+      clone,
+      cleanup: () => {
+        try {
+          document.body.removeChild(root);
+        } catch {
+          // ignore
+        }
+      },
+    };
+  };
+
   const createPortraitCanvasFromSource = async (sourceCanvas: HTMLCanvasElement) => {
     // Social-friendly portrait (9:16)
     const outW = 1080;
@@ -112,31 +146,28 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     try {
       const element = targetRef.current;
 
-      // Ensure we capture the full content height (not just the visible box) and avoid overflow clipping.
-      const prevOverflow = element.style.overflow;
-      const prevHeight = element.style.height;
-      const prevWidth = element.style.width;
-      element.style.overflow = "visible";
-      element.style.height = `${element.scrollHeight}px`;
-      element.style.width = `${element.scrollWidth}px`;
-      
-      // Capture the on-screen card first (high scale), then composite into a 9:16 portrait canvas.
-      const sourceCanvas = await html2canvas(element, {
+      // Capture a padded off-screen clone so nothing gets clipped vertically.
+      const { root, cleanup } = createOffscreenCaptureRoot(element);
+      // Force layout so scroll sizes are correct.
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      root.offsetHeight;
+
+      const captureW = Math.ceil(root.scrollWidth);
+      const captureH = Math.ceil(root.scrollHeight);
+
+      const sourceCanvas = await html2canvas(root, {
         backgroundColor: null,
         scale: 3,
         logging: false,
         useCORS: true,
         allowTaint: true,
-        width: element.scrollWidth,
-        height: element.scrollHeight,
-        windowWidth: Math.max(document.documentElement.clientWidth, window.innerWidth || 0),
-        windowHeight: Math.max(document.documentElement.clientHeight, window.innerHeight || 0),
+        width: captureW,
+        height: captureH,
+        windowWidth: captureW,
+        windowHeight: captureH,
       });
 
-      // Restore styles
-      element.style.overflow = prevOverflow;
-      element.style.height = prevHeight;
-      element.style.width = prevWidth;
+      cleanup();
 
       const canvas = await createPortraitCanvasFromSource(sourceCanvas);
       
