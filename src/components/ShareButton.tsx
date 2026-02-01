@@ -1,6 +1,7 @@
 import { useState, type RefObject } from "react";
 import html2canvas from "html2canvas";
 import { Download, Check } from "lucide-react";
+import woodTexture from "@/assets/wood-texture.png";
 
 interface ShareButtonProps {
   targetRef: RefObject<HTMLDivElement | null>;
@@ -12,20 +13,22 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
   const [isCapturing, setIsCapturing] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const getThemeBackgroundColor = () => {
-    const raw = getComputedStyle(document.documentElement)
-      .getPropertyValue("--background")
-      .trim();
-    return raw ? `hsl(${raw})` : "hsl(20 14.3% 4.1%)";
+  const loadImage = (src: string): Promise<HTMLImageElement> => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
   };
 
   const createPortraitCanvasFromSource = async (sourceCanvas: HTMLCanvasElement) => {
     // Social-friendly portrait (9:16)
     const outW = 1080;
     const outH = 1920;
-    const topPad = 200;    // space for "Fatemold" title at top
-    const sidePad = 120;   // generous side padding
-    const bottomPad = 180; // space at bottom
+    const topPad = 220;    // space for "Fatemold" title at top
+    const sidePad = 80;    // side padding
+    const bottomPad = 200; // space at bottom
 
     const out = document.createElement("canvas");
     out.width = outW;
@@ -34,23 +37,44 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     const ctx = out.getContext("2d");
     if (!ctx) throw new Error("Failed to create canvas context");
 
-    // Fill background
-    ctx.fillStyle = getThemeBackgroundColor();
-    ctx.fillRect(0, 0, outW, outH);
+    // Draw wood texture background (tiled if needed)
+    try {
+      const woodImg = await loadImage(woodTexture);
+      // Scale to cover the canvas while maintaining aspect ratio
+      const scale = Math.max(outW / woodImg.width, outH / woodImg.height);
+      const scaledW = woodImg.width * scale;
+      const scaledH = woodImg.height * scale;
+      const offsetX = (outW - scaledW) / 2;
+      const offsetY = (outH - scaledH) / 2;
+      ctx.drawImage(woodImg, offsetX, offsetY, scaledW, scaledH);
+      
+      // Add dark overlay for better contrast
+      ctx.fillStyle = "rgba(10, 5, 3, 0.7)";
+      ctx.fillRect(0, 0, outW, outH);
+    } catch {
+      // Fallback to solid color if texture fails
+      ctx.fillStyle = "hsl(20 14.3% 4.1%)";
+      ctx.fillRect(0, 0, outW, outH);
+    }
 
     // Draw "FATEMOLD" branding at the top
     ctx.fillStyle = "#f97316"; // fire-bright orange
-    ctx.font = "bold 64px 'Press Start 2P', monospace";
+    ctx.font = "bold 72px 'Press Start 2P', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("FATEMOLD", outW / 2, 100);
+    ctx.fillText("FATEMOLD", outW / 2, 110);
 
-    // Draw a subtle divider line
+    // Draw subtitle
+    ctx.fillStyle = "#a8a29e"; // parchment-dark
+    ctx.font = "16px 'Press Start 2P', monospace";
+    ctx.fillText("SOULS CHARACTER RANDOMIZER", outW / 2, 170);
+
+    // Draw decorative line
     ctx.strokeStyle = "#c2410c";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(outW / 2 - 200, 150);
-    ctx.lineTo(outW / 2 + 200, 150);
+    ctx.moveTo(outW / 2 - 280, 200);
+    ctx.lineTo(outW / 2 + 280, 200);
     ctx.stroke();
 
     // Calculate card placement
