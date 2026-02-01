@@ -17,24 +17,6 @@ type RenderArgs = {
   woodTextureSrc: string;
 };
 
-const drawPixelRect = (
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  border: number,
-  fillStyle: string,
-  strokeStyle: string
-) => {
-  ctx.fillStyle = fillStyle;
-  ctx.fillRect(x, y, w, h);
-
-  ctx.strokeStyle = strokeStyle;
-  ctx.lineWidth = border;
-  ctx.strokeRect(x + border / 2, y + border / 2, w - border, h - border);
-};
-
 const drawCenteredText = (
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -46,37 +28,39 @@ const drawCenteredText = (
   ctx.fillText(text, x, y);
 };
 
-const drawLabelValue = (
+const drawDetailRow = (
   ctx: CanvasRenderingContext2D,
   label: string,
   value: string,
   x: number,
   y: number,
-  w: number,
+  rowWidth: number,
   theme: ReturnType<typeof getCanvasTheme>
 ) => {
-  // label
-  ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "12px 'Press Start 2P', monospace";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-  ctx.fillText(label.toUpperCase(), x, y);
+  // Draw a subtle bottom border
+  ctx.strokeStyle = "rgba(139, 90, 43, 0.3)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x, y + 36);
+  ctx.lineTo(x + rowWidth, y + 36);
+  ctx.stroke();
 
-  // value (truncate if needed)
-  ctx.fillStyle = theme.foreground;
+  // Label on left
+  ctx.fillStyle = theme.mutedForeground;
   ctx.font = "14px 'Press Start 2P', monospace";
-  const maxW = w;
-  let out = value;
-  while (out.length > 0 && ctx.measureText(out).width > maxW) {
-    out = out.slice(0, -1);
-  }
-  if (out !== value && out.length >= 3) out = `${out.slice(0, -3)}...`;
-  ctx.fillText(out, x, y + 18);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label.toUpperCase(), x, y + 18);
+
+  // Value on right
+  ctx.fillStyle = theme.foreground;
+  ctx.font = "16px 'Press Start 2P', monospace";
+  ctx.textAlign = "right";
+  ctx.fillText(value, x + rowWidth, y + 18);
 };
 
 /**
- * Deterministic export renderer: draws a complete 1080x1920 portrait image
- * from character data (no DOM screenshotting).
+ * Renders a 1080x1920 portrait matching the on-screen card style.
  */
 export const renderFatemoldPortraitCanvas = async ({
   gameName,
@@ -95,7 +79,7 @@ export const renderFatemoldPortraitCanvas = async ({
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Failed to create canvas context");
 
-  // Background
+  // Background with wood texture
   try {
     const wood = await loadImage(woodTextureSrc);
     const scale = Math.max(outW / wood.width, outH / wood.height);
@@ -104,99 +88,156 @@ export const renderFatemoldPortraitCanvas = async ({
     const ox = (outW - w) / 2;
     const oy = (outH - h) / 2;
     ctx.drawImage(wood, ox, oy, w, h);
-    ctx.fillStyle = "rgba(10, 5, 3, 0.72)";
+    ctx.fillStyle = "rgba(10, 5, 3, 0.75)";
     ctx.fillRect(0, 0, outW, outH);
   } catch {
     ctx.fillStyle = theme.card;
     ctx.fillRect(0, 0, outW, outH);
   }
 
-  // Header brand
+  // Header: "FATEMOLD"
   ctx.fillStyle = theme.primary;
-  ctx.font = "bold 72px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "FATEMOLD", outW / 2, 110);
+  ctx.font = "bold 64px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, "FATEMOLD", outW / 2, 120);
 
+  // Subtitle
   ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "16px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, 170);
+  ctx.font = "14px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, 180);
 
-  // Divider
-  ctx.strokeStyle = theme.primary;
-  ctx.lineWidth = 2;
+  // Decorative divider
+  const gradient = ctx.createLinearGradient(outW / 2 - 200, 0, outW / 2 + 200, 0);
+  gradient.addColorStop(0, "transparent");
+  gradient.addColorStop(0.5, theme.primary);
+  gradient.addColorStop(1, "transparent");
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(outW / 2 - 280, 200);
-  ctx.lineTo(outW / 2 + 280, 200);
+  ctx.moveTo(outW / 2 - 200, 220);
+  ctx.lineTo(outW / 2 + 200, 220);
   ctx.stroke();
 
-  // Card layout (fixed, never clips)
-  const cardX = 60;
-  const cardY = 260;
+  // Main card area
+  const cardX = 80;
+  const cardY = 280;
   const cardW = outW - cardX * 2;
-  const cardH = outH - cardY - 140;
-  drawPixelRect(ctx, cardX, cardY, cardW, cardH, 4, "rgba(0,0,0,0.25)", theme.border);
+  const cardPad = 50;
 
-  const pad = 40;
-  const innerX = cardX + pad;
-  const innerY = cardY + pad;
-  const innerW = cardW - pad * 2;
+  // Card background with pixel border effect
+  ctx.fillStyle = "rgba(26, 18, 11, 0.85)";
+  ctx.fillRect(cardX, cardY, cardW, outH - cardY - 120);
 
-  // Game name
+  // Outer border
+  ctx.strokeStyle = "rgba(139, 90, 43, 0.6)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(cardX + 2, cardY + 2, cardW - 4, outH - cardY - 124);
+
+  // Inner border
+  ctx.strokeStyle = "rgba(139, 90, 43, 0.3)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cardX + 10, cardY + 10, cardW - 20, outH - cardY - 140);
+
+  let currentY = cardY + cardPad;
+
+  // Game name (small, muted)
   ctx.fillStyle = theme.mutedForeground;
   ctx.font = "12px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, gameName.toUpperCase(), outW / 2, innerY + 8);
+  drawCenteredText(ctx, gameName.toUpperCase(), outW / 2, currentY);
+  currentY += 50;
 
-  // Character name
+  // Character name (large, glowing orange)
   ctx.fillStyle = theme.primary;
-  ctx.font = "28px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, character.name, outW / 2, innerY + 56);
+  ctx.font = "bold 32px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, character.name, outW / 2, currentY);
 
-  // Class
+  // Bottom border under name
+  currentY += 50;
+  const divGradient = ctx.createLinearGradient(cardX + cardPad, 0, cardX + cardW - cardPad, 0);
+  divGradient.addColorStop(0, "transparent");
+  divGradient.addColorStop(0.5, "rgba(139, 90, 43, 0.5)");
+  divGradient.addColorStop(1, "transparent");
+  ctx.strokeStyle = divGradient;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cardX + cardPad, currentY);
+  ctx.lineTo(cardX + cardW - cardPad, currentY);
+  ctx.stroke();
+  currentY += 50;
+
+  // Class section
   ctx.fillStyle = theme.mutedForeground;
   ctx.font = "12px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "CLASS", outW / 2, innerY + 108);
+  drawCenteredText(ctx, "CLASS", outW / 2, currentY);
+  currentY += 40;
+
   ctx.fillStyle = theme.foreground;
-  ctx.font = "18px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, character.gameClass.name, outW / 2, innerY + 142);
+  ctx.font = "22px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, character.gameClass.name, outW / 2, currentY);
+  currentY += 70;
 
-  // Weapon / magic
-  const weaponLabel = getEquipmentLabel(character.equipment.weaponType).toUpperCase();
+  // Weapon/Magic section
+  const weaponLabel = getEquipmentLabel(character.equipment.weaponType);
   ctx.fillStyle = theme.mutedForeground;
   ctx.font = "12px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, weaponLabel, outW / 2, innerY + 196);
+  drawCenteredText(ctx, weaponLabel.toUpperCase(), outW / 2, currentY);
+  currentY += 40;
+
   ctx.fillStyle = theme.primary;
-  ctx.font = "14px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, character.equipment.weapon, outW / 2, innerY + 228);
+  ctx.font = "18px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, character.equipment.weapon, outW / 2, currentY);
+  currentY += 50;
+
+  // Divider before appearance
+  ctx.strokeStyle = divGradient;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cardX + cardPad, currentY);
+  ctx.lineTo(cardX + cardW - cardPad, currentY);
+  ctx.stroke();
+  currentY += 50;
 
   // Appearance box
-  const boxX = innerX;
-  const boxY = innerY + 280;
-  const boxW = innerW;
-  const boxH = 520; // fixed height with generous spacing
-  drawPixelRect(ctx, boxX, boxY, boxW, boxH, 3, "rgba(0,0,0,0.22)", theme.border);
+  const boxX = cardX + 30;
+  const boxW = cardW - 60;
+  const boxY = currentY;
+  const boxH = 520;
 
+  // Box background
+  ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+
+  // Box border (inset style)
+  ctx.strokeStyle = "rgba(139, 90, 43, 0.4)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2);
+
+  // Appearance title
   ctx.fillStyle = theme.primary;
-  ctx.font = "12px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "APPEARANCE", outW / 2, boxY + 34);
+  ctx.font = "14px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, "APPEARANCE", outW / 2, boxY + 40);
 
-  const colGap = 48;
-  const colW = (boxW - colGap) / 2;
-  const leftX = boxX + 28;
-  const rightX = leftX + colW + colGap;
-  const row1Y = boxY + 80;
-  const rowGap = 120;
-
+  // Detail rows in 2 columns
   const d = character.details;
-  drawLabelValue(ctx, "Gender", d.gender, leftX, row1Y, colW - 28, theme);
-  drawLabelValue(ctx, "Build", d.build, rightX, row1Y, colW - 28, theme);
-  drawLabelValue(ctx, "Age", d.age, leftX, row1Y + rowGap, colW - 28, theme);
-  drawLabelValue(ctx, "Eyes", d.eyeColor, rightX, row1Y + rowGap, colW - 28, theme);
-  drawLabelValue(ctx, "Hair", d.hairColor, leftX, row1Y + rowGap * 2, colW - 28, theme);
-  drawLabelValue(ctx, "Style", d.hairStyle, rightX, row1Y + rowGap * 2, colW - 28, theme);
+  const colPad = 40;
+  const colWidth = (boxW - colPad * 3) / 2;
+  const leftX = boxX + colPad;
+  const rightX = boxX + colPad * 2 + colWidth;
+  const rowHeight = 70;
+  let rowY = boxY + 90;
 
-  // Footer
-  ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "12px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "fatemold.lovable.app", outW / 2, outH - 70);
+  // Row 1: Gender / Build
+  drawDetailRow(ctx, "Gender", d.gender, leftX, rowY, colWidth, theme);
+  drawDetailRow(ctx, "Build", d.build, rightX, rowY, colWidth, theme);
+  rowY += rowHeight;
+
+  // Row 2: Age / Eyes
+  drawDetailRow(ctx, "Age", d.age, leftX, rowY, colWidth, theme);
+  drawDetailRow(ctx, "Eyes", d.eyeColor, rightX, rowY, colWidth, theme);
+  rowY += rowHeight;
+
+  // Row 3: Hair / Style
+  drawDetailRow(ctx, "Hair", d.hairColor, leftX, rowY, colWidth, theme);
+  drawDetailRow(ctx, "Style", d.hairStyle, rightX, rowY, colWidth, theme);
 
   return canvas;
 };
