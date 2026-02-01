@@ -35,6 +35,9 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
     return () => clearInterval(interval);
   }, [isIntense]);
 
+  // Discretize intensity for ember updates (only update at 5 steps)
+  const discreteIntensity = Math.floor(intensityLevel * 5);
+
   useEffect(() => {
     // Base embers + extra based on intensity
     const baseEmbers = 20;
@@ -50,7 +53,8 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
       size: 2 + Math.random() * 4 + 2 * intensityLevel,
     }));
     setEmbers(newEmbers);
-  }, [Math.floor(intensityLevel * 5)]); // Update embers at 5 discrete steps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [discreteIntensity]);
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none">
