@@ -68,10 +68,10 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
         <img 
           src={fatemoldLogo} 
           alt="Fatemold" 
-          className="w-full mx-auto mb-3 drop-shadow-lg"
+          className="w-full mx-auto mb-1 drop-shadow-lg"
           style={{ imageRendering: 'pixelated' }}
         />
-        <h2 className="text-[8px] text-parchment-dark uppercase tracking-widest">
+        <h2 className="text-[8px] text-white uppercase tracking-widest">
           Souls Character Randomizer
         </h2>
         <div className="mt-4 h-1 w-32 mx-auto bg-gradient-to-r from-transparent via-fire-medium to-transparent" />
