@@ -14,6 +14,7 @@ import { GameSelector } from "./GameSelector";
 import { CharacterCard } from "./CharacterCard";
 import { RandomizeButton } from "./RandomizeButton";
 import { ShareButton } from "./ShareButton";
+import { LogoGlow } from "./LogoGlow";
 
 interface GeneratedCharacter {
   name: string;
@@ -64,17 +65,22 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
   return (
     <div className="w-full max-w-md mx-auto space-y-6">
       {/* Title */}
-      <div className="text-center mb-8">
+      <div className="text-center mb-8 relative">
+        {/* Flame glow behind logo */}
+        <div className="absolute inset-0 -inset-x-8 -top-4 -bottom-8">
+          <LogoGlow />
+        </div>
+        
         <img 
           src={fatemoldLogo} 
           alt="Fatemold" 
-          className="w-full mx-auto mb-1 drop-shadow-lg"
+          className="relative z-10 w-full mx-auto mb-1 drop-shadow-lg"
           style={{ imageRendering: 'pixelated' }}
         />
-        <h2 className="text-[8px] text-white uppercase tracking-widest">
+        <h2 className="relative z-10 text-[8px] text-white uppercase tracking-widest">
           Souls Character Randomizer
         </h2>
-        <div className="mt-4 h-1 w-32 mx-auto bg-gradient-to-r from-transparent via-fire-medium to-transparent" />
+        <div className="relative z-10 mt-4 h-1 w-32 mx-auto bg-gradient-to-r from-transparent via-fire-medium to-transparent" />
       </div>
 
       {/* Game Selector Card */}
