@@ -39,24 +39,24 @@ const drawDetailRow = (
 ) => {
   // Draw a subtle bottom border
   ctx.strokeStyle = "rgba(139, 90, 43, 0.3)";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x, y + 36);
-  ctx.lineTo(x + rowWidth, y + 36);
+  ctx.moveTo(x, y + 56);
+  ctx.lineTo(x + rowWidth, y + 56);
   ctx.stroke();
 
   // Label on left
   ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "14px 'Press Start 2P', monospace";
+  ctx.font = "18px 'Press Start 2P', monospace";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(label.toUpperCase(), x, y + 18);
+  ctx.fillText(label.toUpperCase(), x, y + 28);
 
   // Value on right
   ctx.fillStyle = theme.foreground;
-  ctx.font = "16px 'Press Start 2P', monospace";
+  ctx.font = "20px 'Press Start 2P', monospace";
   ctx.textAlign = "right";
-  ctx.fillText(value, x + rowWidth, y + 18);
+  ctx.fillText(value, x + rowWidth, y + 28);
 };
 
 /**
@@ -97,61 +97,61 @@ export const renderFatemoldPortraitCanvas = async ({
 
   // Header: "FATEMOLD"
   ctx.fillStyle = theme.primary;
-  ctx.font = "bold 64px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "FATEMOLD", outW / 2, 120);
+  ctx.font = "bold 80px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, "FATEMOLD", outW / 2, 100);
 
   // Subtitle
   ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "14px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, 180);
+  ctx.font = "18px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, "SOULS CHARACTER RANDOMIZER", outW / 2, 170);
 
   // Decorative divider
-  const gradient = ctx.createLinearGradient(outW / 2 - 200, 0, outW / 2 + 200, 0);
+  const gradient = ctx.createLinearGradient(outW / 2 - 240, 0, outW / 2 + 240, 0);
   gradient.addColorStop(0, "transparent");
   gradient.addColorStop(0.5, theme.primary);
   gradient.addColorStop(1, "transparent");
   ctx.strokeStyle = gradient;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(outW / 2 - 200, 220);
-  ctx.lineTo(outW / 2 + 200, 220);
+  ctx.moveTo(outW / 2 - 240, 210);
+  ctx.lineTo(outW / 2 + 240, 210);
   ctx.stroke();
 
   // Main card area
-  const cardX = 80;
-  const cardY = 280;
+  const cardX = 60;
+  const cardY = 260;
   const cardW = outW - cardX * 2;
-  const cardPad = 50;
+  const cardPad = 40;
 
   // Card background with pixel border effect
   ctx.fillStyle = "rgba(26, 18, 11, 0.85)";
-  ctx.fillRect(cardX, cardY, cardW, outH - cardY - 120);
+  ctx.fillRect(cardX, cardY, cardW, outH - cardY - 80);
 
   // Outer border
   ctx.strokeStyle = "rgba(139, 90, 43, 0.6)";
   ctx.lineWidth = 4;
-  ctx.strokeRect(cardX + 2, cardY + 2, cardW - 4, outH - cardY - 124);
+  ctx.strokeRect(cardX + 2, cardY + 2, cardW - 4, outH - cardY - 84);
 
   // Inner border
   ctx.strokeStyle = "rgba(139, 90, 43, 0.3)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(cardX + 10, cardY + 10, cardW - 20, outH - cardY - 140);
+  ctx.strokeRect(cardX + 10, cardY + 10, cardW - 20, outH - cardY - 100);
 
-  let currentY = cardY + cardPad;
+  let currentY = cardY + cardPad + 10;
 
   // Game name (small, muted)
   ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "12px 'Press Start 2P', monospace";
+  ctx.font = "16px 'Press Start 2P', monospace";
   drawCenteredText(ctx, gameName.toUpperCase(), outW / 2, currentY);
-  currentY += 50;
+  currentY += 60;
 
   // Character name (large, glowing orange)
   ctx.fillStyle = theme.primary;
-  ctx.font = "bold 32px 'Press Start 2P', monospace";
+  ctx.font = "bold 42px 'Press Start 2P', monospace";
   drawCenteredText(ctx, character.name, outW / 2, currentY);
 
   // Bottom border under name
-  currentY += 50;
+  currentY += 60;
   const divGradient = ctx.createLinearGradient(cardX + cardPad, 0, cardX + cardW - cardPad, 0);
   divGradient.addColorStop(0, "transparent");
   divGradient.addColorStop(0.5, "rgba(139, 90, 43, 0.5)");
@@ -162,30 +162,30 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.moveTo(cardX + cardPad, currentY);
   ctx.lineTo(cardX + cardW - cardPad, currentY);
   ctx.stroke();
-  currentY += 50;
+  currentY += 60;
 
   // Class section
   ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "12px 'Press Start 2P', monospace";
+  ctx.font = "16px 'Press Start 2P', monospace";
   drawCenteredText(ctx, "CLASS", outW / 2, currentY);
-  currentY += 40;
+  currentY += 50;
 
   ctx.fillStyle = theme.foreground;
-  ctx.font = "22px 'Press Start 2P', monospace";
+  ctx.font = "28px 'Press Start 2P', monospace";
   drawCenteredText(ctx, character.gameClass.name, outW / 2, currentY);
-  currentY += 70;
+  currentY += 80;
 
   // Weapon/Magic section
   const weaponLabel = getEquipmentLabel(character.equipment.weaponType);
   ctx.fillStyle = theme.mutedForeground;
-  ctx.font = "12px 'Press Start 2P', monospace";
+  ctx.font = "16px 'Press Start 2P', monospace";
   drawCenteredText(ctx, weaponLabel.toUpperCase(), outW / 2, currentY);
-  currentY += 40;
+  currentY += 50;
 
   ctx.fillStyle = theme.primary;
-  ctx.font = "18px 'Press Start 2P', monospace";
+  ctx.font = "24px 'Press Start 2P', monospace";
   drawCenteredText(ctx, character.equipment.weapon, outW / 2, currentY);
-  currentY += 50;
+  currentY += 60;
 
   // Divider before appearance
   ctx.strokeStyle = divGradient;
@@ -197,10 +197,10 @@ export const renderFatemoldPortraitCanvas = async ({
   currentY += 50;
 
   // Appearance box
-  const boxX = cardX + 30;
-  const boxW = cardW - 60;
+  const boxX = cardX + 24;
+  const boxW = cardW - 48;
   const boxY = currentY;
-  const boxH = 520;
+  const boxH = outH - boxY - cardY + 140;
 
   // Box background
   ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
@@ -213,17 +213,17 @@ export const renderFatemoldPortraitCanvas = async ({
 
   // Appearance title
   ctx.fillStyle = theme.primary;
-  ctx.font = "14px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "APPEARANCE", outW / 2, boxY + 40);
+  ctx.font = "18px 'Press Start 2P', monospace";
+  drawCenteredText(ctx, "APPEARANCE", outW / 2, boxY + 50);
 
-  // Detail rows in 2 columns
+  // Detail rows in 2 columns with larger fonts
   const d = character.details;
-  const colPad = 40;
+  const colPad = 36;
   const colWidth = (boxW - colPad * 3) / 2;
   const leftX = boxX + colPad;
   const rightX = boxX + colPad * 2 + colWidth;
-  const rowHeight = 70;
-  let rowY = boxY + 90;
+  const rowHeight = 100;
+  let rowY = boxY + 100;
 
   // Row 1: Gender / Build
   drawDetailRow(ctx, "Gender", d.gender, leftX, rowY, colWidth, theme);
