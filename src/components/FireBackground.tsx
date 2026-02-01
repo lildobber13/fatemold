@@ -379,11 +379,9 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
 
       {/* Rising fire embers - spawn from bottom, fade as they rise */}
       {embers.map((ember) => {
-        // Hide intense-only embers when not rolling, with gradual fade
+        // Intense embers fade in/out based on intensity level
         const isIntenseEmber = ember.isIntenseOnly;
         const emberOpacity = isIntenseEmber ? Math.min(1, intensityLevel * 2) : 1;
-        
-        if (isIntenseEmber && intensityLevel < 0.05) return null;
         
         const dynamicSize = ember.size * (1 + intensityLevel * 0.5);
         const glowMultiplier = 1 + intensityLevel * 1.2;
@@ -395,7 +393,7 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
         
         // Faster duration for intense embers
         const duration = isIntenseEmber 
-          ? ember.duration * (0.6 - intensityLevel * 0.2) // Gets faster as intensity increases
+          ? ember.duration * (0.6 - intensityLevel * 0.2)
           : ember.duration;
         
         return (
@@ -408,14 +406,15 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
               width: `${dynamicSize}px`,
               height: `${dynamicSize}px`,
               backgroundColor: `hsl(${25 + ember.id % 15}, 100%, ${60 + intensityLevel * 12}%)`,
-              boxShadow: `
+              boxShadow: emberOpacity > 0.01 ? `
                 0 0 ${ember.size * 2 * glowMultiplier}px hsl(30, 100%, 55%),
                 0 0 ${ember.size * 4 * glowMultiplier}px hsl(25, 95%, 45%),
                 0 0 ${ember.size * 6 * glowMultiplier}px hsl(20, 90%, 35%)
-              `,
+              ` : 'none',
               opacity: emberOpacity,
               animation: `${animation} ${duration}s ease-out infinite`,
               animationDelay: `${ember.delay}s`,
+              visibility: emberOpacity < 0.01 ? 'hidden' : 'visible',
             }}
           />
         );
