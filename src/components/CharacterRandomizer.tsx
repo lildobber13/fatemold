@@ -7,7 +7,7 @@ import {
   type GameClass,
   type CharacterDetails,
 } from "@/data/gameData";
-import { getClassEquipment, type ClassEquipment } from "@/data/classEquipment";
+import { getRandomClassEquipment, type ClassEquipment } from "@/data/classEquipment";
 import { PixelCard } from "./PixelCard";
 import { GameSelector } from "./GameSelector";
 import { CharacterCard } from "./CharacterCard";
@@ -48,7 +48,7 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
         name: generateRandomName(details.gender),
         gameClass: randomClass,
         details: details,
-        equipment: getClassEquipment(selectedGame, randomClass.name),
+        equipment: getRandomClassEquipment(selectedGame, randomClass.name),
       };
       setCharacter(newCharacter);
       setIsRolling(false);
