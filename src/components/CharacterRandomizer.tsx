@@ -1,10 +1,11 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { gamesData, generateRandomName, getRandomClass, generateRandomDetails, GameClass, CharacterDetails } from "@/data/gameData";
 import { getClassEquipment, ClassEquipment } from "@/data/classEquipment";
 import { PixelCard } from "./PixelCard";
 import { GameSelector } from "./GameSelector";
 import { CharacterCard } from "./CharacterCard";
 import { RandomizeButton } from "./RandomizeButton";
+import { ShareButton } from "./ShareButton";
 
 interface GeneratedCharacter {
   name: string;
@@ -21,6 +22,7 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
   const [selectedGame, setSelectedGame] = useState<string>("demonsSouls");
   const [character, setCharacter] = useState<GeneratedCharacter | null>(null);
   const [isRolling, setIsRolling] = useState(false);
+  const characterCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     onRollingChange?.(isRolling);
@@ -79,13 +81,25 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
       />
 
       {/* Character Display Card */}
-      <PixelCard className="min-h-[300px]">
-        <CharacterCard 
-          character={character} 
-          game={game}
-          isRolling={isRolling}
+      <div ref={characterCardRef}>
+        <PixelCard className="min-h-[300px]">
+          <CharacterCard 
+            character={character} 
+            game={game}
+            isRolling={isRolling}
+          />
+        </PixelCard>
+      </div>
+
+      {/* Share Buttons - only show when character exists */}
+      {character && !isRolling && (
+        <ShareButton
+          targetRef={characterCardRef}
+          characterName={character.name}
+          gameName={game.name}
+          className="animate-fade-in"
         />
-      </PixelCard>
+      )}
 
       {/* Footer */}
       <p className="text-center text-[8px] text-white uppercase tracking-widest">
