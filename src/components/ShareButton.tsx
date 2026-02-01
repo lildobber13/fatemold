@@ -13,21 +13,41 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
   const [showSuccess, setShowSuccess] = useState(false);
 
   const captureImage = async (): Promise<Blob | null> => {
-    if (!targetRef.current) return null;
+    if (!targetRef.current) {
+      console.error('No target element to capture');
+      return null;
+    }
     
     try {
-      // Phone-sized resolution (1080x1920 aspect, scaled for quality)
-      const canvas = await html2canvas(targetRef.current, {
+      const element = targetRef.current;
+      const rect = element.getBoundingClientRect();
+      
+      // Capture at actual element size with high scale for quality
+      const canvas = await html2canvas(element, {
         backgroundColor: '#1a0f0a',
-        scale: 3, // Higher scale for phone resolution
+        scale: 2,
         logging: false,
         useCORS: true,
-        width: 360,
-        height: 640,
+        allowTaint: true,
+        width: rect.width,
+        height: rect.height,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: rect.width,
+        windowHeight: rect.height,
       });
       
       return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), 'image/png', 1.0);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              console.error('Failed to create blob from canvas');
+            }
+            resolve(blob);
+          },
+          'image/png',
+          1.0
+        );
       });
     } catch (error) {
       console.error('Failed to capture image:', error);
@@ -38,42 +58,35 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
   const handleSaveImage = async () => {
     setIsCapturing(true);
     
-    const blob = await captureImage();
-    if (blob) {
-      const fileName = `${characterName.toLowerCase().replace(/\s+/g, '-')}-fatemold.png`;
-      const file = new File([blob], fileName, { type: 'image/png' });
-      
-      // Try Web Share API first (saves to Photos on mobile)
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-          });
-          setShowSuccess(true);
-          setTimeout(() => setShowSuccess(false), 2000);
-          setIsCapturing(false);
-          return;
-        } catch (error) {
-          // User cancelled or share failed, fall back to download
-          if ((error as Error).name === 'AbortError') {
-            setIsCapturing(false);
-            return;
-          }
-        }
+    try {
+      const blob = await captureImage();
+      if (!blob) {
+        console.error('No blob generated');
+        setIsCapturing(false);
+        return;
       }
       
-      // Fallback: Download to Downloads folder
+      const fileName = `${characterName.toLowerCase().replace(/\s+/g, '-')}-fatemold.png`;
+      
+      // Always use download approach - most reliable across devices
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = fileName;
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      
+      // Small delay before cleanup
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
       
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 2000);
+    } catch (error) {
+      console.error('Save failed:', error);
     }
     
     setIsCapturing(false);
@@ -88,7 +101,7 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
                    border border-fire-medium/30 text-fire-medium hover:text-fire-bright
                    transition-all duration-200 text-[10px] uppercase tracking-wider
                    disabled:opacity-50 disabled:cursor-not-allowed"
-        title="Save to Photos"
+        title="Save Image"
       >
         {isCapturing ? (
           <div className="w-3 h-3 border border-fire-medium border-t-transparent rounded-full animate-spin" />
