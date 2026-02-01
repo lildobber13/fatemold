@@ -1,6 +1,6 @@
 import { useState } from "react";
 import html2canvas from "html2canvas";
-import { Share2, Download, Check } from "lucide-react";
+import { Download, Check } from "lucide-react";
 
 interface ShareButtonProps {
   targetRef: React.RefObject<HTMLDivElement | null>;
@@ -17,11 +17,14 @@ export const ShareButton = ({ targetRef, characterName, gameName, className }: S
     if (!targetRef.current) return null;
     
     try {
+      // Phone-sized resolution (1080x1920 aspect, scaled for quality)
       const canvas = await html2canvas(targetRef.current, {
         backgroundColor: '#1a0f0a',
-        scale: 2,
+        scale: 3, // Higher scale for phone resolution
         logging: false,
         useCORS: true,
+        width: 360,
+        height: 640,
       });
       
       return new Promise((resolve) => {
@@ -38,10 +41,33 @@ export const ShareButton = ({ targetRef, characterName, gameName, className }: S
     
     const blob = await captureImage();
     if (blob) {
+      const fileName = `${characterName.toLowerCase().replace(/\s+/g, '-')}-fatemold.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      
+      // Try Web Share API first (saves to Photos on mobile)
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+          });
+          setShowSuccess(true);
+          setTimeout(() => setShowSuccess(false), 2000);
+          setIsCapturing(false);
+          return;
+        } catch (error) {
+          // User cancelled or share failed, fall back to download
+          if ((error as Error).name === 'AbortError') {
+            setIsCapturing(false);
+            return;
+          }
+        }
+      }
+      
+      // Fallback: Download to Downloads folder
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${characterName.toLowerCase().replace(/\s+/g, '-')}-fatemold.png`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -54,84 +80,25 @@ export const ShareButton = ({ targetRef, characterName, gameName, className }: S
     setIsCapturing(false);
   };
 
-  const handleShare = async () => {
-    if (!navigator.share) {
-      // Fallback to save image if Web Share API not available
-      await handleSaveImage();
-      return;
-    }
-
-    setIsCapturing(true);
-    
-    const blob = await captureImage();
-    if (blob) {
-      const file = new File([blob], `${characterName}-fatemold.png`, { type: 'image/png' });
-      
-      try {
-        await navigator.share({
-          title: `${characterName} - Fatemold`,
-          text: `Check out my ${gameName} character: ${characterName}! Created with Fatemold.`,
-          files: [file],
-        });
-        setShowSuccess(true);
-        setTimeout(() => setShowSuccess(false), 2000);
-      } catch (error) {
-        // User cancelled or share failed, try without file
-        if ((error as Error).name !== 'AbortError') {
-          try {
-            await navigator.share({
-              title: `${characterName} - Fatemold`,
-              text: `Check out my ${gameName} character: ${characterName}! Created with Fatemold.`,
-            });
-          } catch {
-            // Fallback to download
-            await handleSaveImage();
-          }
-        }
-      }
-    }
-    
-    setIsCapturing(false);
-  };
-
-  const canShare = typeof navigator !== 'undefined' && !!navigator.share;
-
   return (
     <div className={`flex gap-2 justify-center ${className}`}>
-      {/* Save as Image Button */}
       <button
         onClick={handleSaveImage}
         disabled={isCapturing}
-        className="flex items-center gap-2 px-3 py-2 bg-wood-dark/50 hover:bg-wood-dark/70 
-                   border border-wood-light/30 text-parchment-dark hover:text-parchment
+        className="flex items-center gap-2 px-4 py-2 bg-fire-dark/30 hover:bg-fire-dark/50 
+                   border border-fire-medium/30 text-fire-medium hover:text-fire-bright
                    transition-all duration-200 text-[10px] uppercase tracking-wider
                    disabled:opacity-50 disabled:cursor-not-allowed"
-        title="Save as image"
+        title="Save to Photos"
       >
-        {showSuccess ? (
+        {isCapturing ? (
+          <div className="w-3 h-3 border border-fire-medium border-t-transparent rounded-full animate-spin" />
+        ) : showSuccess ? (
           <Check className="w-3 h-3 text-fire-bright" />
         ) : (
           <Download className="w-3 h-3" />
         )}
-        <span>Save</span>
-      </button>
-
-      {/* Share Button */}
-      <button
-        onClick={handleShare}
-        disabled={isCapturing}
-        className="flex items-center gap-2 px-3 py-2 bg-fire-dark/30 hover:bg-fire-dark/50 
-                   border border-fire-medium/30 text-fire-medium hover:text-fire-bright
-                   transition-all duration-200 text-[10px] uppercase tracking-wider
-                   disabled:opacity-50 disabled:cursor-not-allowed"
-        title={canShare ? "Share to social" : "Share character"}
-      >
-        {isCapturing ? (
-          <div className="w-3 h-3 border border-fire-medium border-t-transparent rounded-full animate-spin" />
-        ) : (
-          <Share2 className="w-3 h-3" />
-        )}
-        <span>Share</span>
+        <span>Save Image</span>
       </button>
     </div>
   );
