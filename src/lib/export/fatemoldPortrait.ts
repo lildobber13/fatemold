@@ -119,8 +119,8 @@ export const renderFatemoldPortraitCanvas = async ({
   const cardX = (outW - cardW) / 2;
   const cardH = totalContentHeight;
   
-  // Position card with some bottom margin
-  const bottomMargin = 60;
+  // Position card with bottom margin (moved up)
+  const bottomMargin = 140;
   const cardY = outH - cardH - bottomMargin;
   
   // Calculate header area (space above the card)
