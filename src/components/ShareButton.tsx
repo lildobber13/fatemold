@@ -13,6 +13,13 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
   const [isCapturing, setIsCapturing] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
+  const getHslVar = (name: string, fallback: string) => {
+    const raw = getComputedStyle(document.documentElement)
+      .getPropertyValue(name)
+      .trim();
+    return raw ? `hsl(${raw})` : fallback;
+  };
+
   const loadImage = (src: string): Promise<HTMLImageElement> => {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -58,19 +65,19 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     }
 
     // Draw "FATEMOLD" branding at the top
-    ctx.fillStyle = "#f97316"; // fire-bright orange
+    ctx.fillStyle = getHslVar("--primary", "hsl(24.6 95% 53.1%)");
     ctx.font = "bold 72px 'Press Start 2P', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("FATEMOLD", outW / 2, 110);
 
     // Draw subtitle
-    ctx.fillStyle = "#a8a29e"; // parchment-dark
+    ctx.fillStyle = getHslVar("--muted-foreground", "hsl(24 5.4% 63.9%)");
     ctx.font = "16px 'Press Start 2P', monospace";
     ctx.fillText("SOULS CHARACTER RANDOMIZER", outW / 2, 170);
 
     // Draw decorative line
-    ctx.strokeStyle = "#c2410c";
+    ctx.strokeStyle = getHslVar("--primary", "hsl(24.6 95% 53.1%)");
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(outW / 2 - 280, 200);
@@ -104,6 +111,14 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     
     try {
       const element = targetRef.current;
+
+      // Ensure we capture the full content height (not just the visible box) and avoid overflow clipping.
+      const prevOverflow = element.style.overflow;
+      const prevHeight = element.style.height;
+      const prevWidth = element.style.width;
+      element.style.overflow = "visible";
+      element.style.height = `${element.scrollHeight}px`;
+      element.style.width = `${element.scrollWidth}px`;
       
       // Capture the on-screen card first (high scale), then composite into a 9:16 portrait canvas.
       const sourceCanvas = await html2canvas(element, {
@@ -112,7 +127,16 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
         logging: false,
         useCORS: true,
         allowTaint: true,
+        width: element.scrollWidth,
+        height: element.scrollHeight,
+        windowWidth: Math.max(document.documentElement.clientWidth, window.innerWidth || 0),
+        windowHeight: Math.max(document.documentElement.clientHeight, window.innerHeight || 0),
       });
+
+      // Restore styles
+      element.style.overflow = prevOverflow;
+      element.style.height = prevHeight;
+      element.style.width = prevWidth;
 
       const canvas = await createPortraitCanvasFromSource(sourceCanvas);
       
