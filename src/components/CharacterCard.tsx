@@ -1,5 +1,7 @@
+import { useState, useEffect } from "react";
 import { type GameClass, type GameData, type CharacterDetails } from "@/data/gameData";
 import { type ClassEquipment, getEquipmentLabel } from "@/data/classEquipment";
+import { FireText } from "./FireText";
 
 interface CharacterCardProps {
   character: {
@@ -31,6 +33,17 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
     );
   }
 
+  // Track when we have a new character for animation
+  const [animationKey, setAnimationKey] = useState(0);
+  const [prevCharName, setPrevCharName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (character && character.name !== prevCharName) {
+      setAnimationKey(prev => prev + 1);
+      setPrevCharName(character.name);
+    }
+  }, [character, prevCharName]);
+
   return (
     <div className={`space-y-4 ${isRolling ? 'opacity-50' : 'opacity-100'} transition-opacity duration-200`}>
       {/* Character Name */}
@@ -38,8 +51,13 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
         <p className="text-[8px] text-parchment-dark uppercase tracking-widest mb-1">
           {game.name}
         </p>
-        <h2 className="text-base text-fire-bright animate-pulse-ember">
-          {character.name}
+        <h2 className="text-base text-fire-bright">
+          <FireText 
+            key={`name-${animationKey}`}
+            text={character.name} 
+            isAnimating={!isRolling}
+            delayMs={0}
+          />
         </h2>
       </div>
 
@@ -49,7 +67,12 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
           Class
         </p>
         <p className="text-sm text-parchment">
-          {character.gameClass.name}
+          <FireText 
+            key={`class-${animationKey}`}
+            text={character.gameClass.name} 
+            isAnimating={!isRolling}
+            delayMs={200}
+          />
         </p>
       </div>
 
@@ -60,7 +83,12 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
             {getEquipmentLabel(character.equipment.weaponType)}
           </p>
           <p className="text-xs text-fire-medium">
-            {character.equipment.weapon}
+            <FireText 
+              key={`weapon-${animationKey}`}
+              text={character.equipment.weapon} 
+              isAnimating={!isRolling}
+              delayMs={400}
+            />
           </p>
         </div>
       )}
@@ -72,7 +100,12 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
             Starting Item
           </p>
           <p className="text-xs text-parchment">
-            {character.equipment.startingItem}
+            <FireText 
+              key={`item-${animationKey}`}
+              text={character.equipment.startingItem} 
+              isAnimating={!isRolling}
+              delayMs={600}
+            />
           </p>
         </div>
       )}

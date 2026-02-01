@@ -230,3 +230,59 @@
     opacity: 1;
   }
 }
+
+/* Fire text write-in animation */
+@keyframes fire-char-burn {
+  0% {
+    color: hsl(45 100% 70%);
+    text-shadow: 
+      0 0 20px hsl(30 100% 60%),
+      0 0 40px hsl(25 100% 50%),
+      0 -5px 20px hsl(15 100% 45%);
+    transform: scale(1.2);
+  }
+  50% {
+    color: hsl(35 100% 60%);
+    text-shadow: 
+      0 0 15px hsl(28 100% 55%),
+      0 0 30px hsl(20 90% 45%);
+    transform: scale(1.1);
+  }
+  100% {
+    color: inherit;
+    text-shadow: none;
+    transform: scale(1);
+  }
+}
+
+@keyframes fire-glow-pulse {
+  0%, 100% {
+    text-shadow: 
+      0 0 10px hsl(var(--fire-medium) / 0.6),
+      0 0 20px hsl(var(--fire-dark) / 0.4);
+  }
+  50% {
+    text-shadow: 
+      0 0 15px hsl(var(--fire-bright) / 0.8),
+      0 0 30px hsl(var(--fire-medium) / 0.5);
+  }
+}
+
+.fire-char-visible {
+  animation: fire-char-burn 0.4s ease-out forwards;
+}
+
+.fire-char-burning {
+  color: hsl(50 100% 75%) !important;
+  text-shadow: 
+    0 0 25px hsl(35 100% 60%),
+    0 0 50px hsl(25 100% 50%),
+    0 -8px 30px hsl(15 100% 40%),
+    0 5px 15px hsl(10 100% 35%) !important;
+  transform: scale(1.3) !important;
+  filter: brightness(1.3);
+}
+
+.fire-text-glow {
+  animation: fire-glow-pulse 2s ease-in-out infinite;
+}
