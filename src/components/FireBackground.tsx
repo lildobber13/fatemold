@@ -20,14 +20,14 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
   const [intensityLevel, setIntensityLevel] = useState(0);
   const embersInitialized = useRef(false);
 
-  // Smooth fade transition for intensity
+  // Smooth fade transition for intensity - slower fade out for embers
   useEffect(() => {
     const targetLevel = isIntense ? 1 : 0;
-    const step = isIntense ? 0.15 : 0.08;
+    const step = isIntense ? 0.15 : 0.03; // Much slower fade out
     const interval = setInterval(() => {
       setIntensityLevel(prev => {
         const diff = targetLevel - prev;
-        if (Math.abs(diff) < 0.01) {
+        if (Math.abs(diff) < 0.005) {
           clearInterval(interval);
           return targetLevel;
         }
