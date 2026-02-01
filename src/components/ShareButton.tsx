@@ -12,6 +12,48 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
   const [isCapturing, setIsCapturing] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
+  const getThemeBackgroundColor = () => {
+    // Our tokens are HSL triples like: "20 14.3% 4.1%".
+    const raw = getComputedStyle(document.documentElement)
+      .getPropertyValue("--background")
+      .trim();
+    return raw ? `hsl(${raw})` : "hsl(20 14.3% 4.1%)";
+  };
+
+  const createPortraitCanvasFromSource = async (sourceCanvas: HTMLCanvasElement) => {
+    // Social-friendly portrait (9:16)
+    const outW = 1080;
+    const outH = 1920;
+    const pad = 96; // safe margin to avoid copy getting clipped
+
+    const out = document.createElement("canvas");
+    out.width = outW;
+    out.height = outH;
+
+    const ctx = out.getContext("2d");
+    if (!ctx) throw new Error("Failed to create canvas context");
+
+    ctx.fillStyle = getThemeBackgroundColor();
+    ctx.fillRect(0, 0, outW, outH);
+
+    const srcW = sourceCanvas.width;
+    const srcH = sourceCanvas.height;
+
+    const maxW = outW - pad * 2;
+    const maxH = outH - pad * 2;
+    const scale = Math.min(maxW / srcW, maxH / srcH);
+
+    const drawW = Math.round(srcW * scale);
+    const drawH = Math.round(srcH * scale);
+    const dx = Math.round((outW - drawW) / 2);
+    const dy = Math.round((outH - drawH) / 2);
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sourceCanvas, dx, dy, drawW, drawH);
+
+    return out;
+  };
+
   const captureImage = async (): Promise<Blob | null> => {
     if (!targetRef.current) {
       console.error('No target element to capture');
@@ -20,22 +62,17 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
     
     try {
       const element = targetRef.current;
-      const rect = element.getBoundingClientRect();
       
-      // Capture at actual element size with high scale for quality
-      const canvas = await html2canvas(element, {
-        backgroundColor: '#1a0f0a',
-        scale: 2,
+      // Capture the on-screen card first (high scale), then composite into a 9:16 portrait canvas.
+      const sourceCanvas = await html2canvas(element, {
+        backgroundColor: null,
+        scale: 3,
         logging: false,
         useCORS: true,
         allowTaint: true,
-        width: rect.width,
-        height: rect.height,
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: rect.width,
-        windowHeight: rect.height,
       });
+
+      const canvas = await createPortraitCanvasFromSource(sourceCanvas);
       
       return new Promise((resolve) => {
         canvas.toBlob(
@@ -67,8 +104,28 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
       }
       
       const fileName = `${characterName.toLowerCase().replace(/\s+/g, '-')}-fatemold.png`;
+
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      // iOS cannot programmatically save directly into Photos.
+      // Best UX is opening the system share sheet where the user picks “Save Image”.
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Fatemold Character' });
+          setShowSuccess(true);
+          setTimeout(() => setShowSuccess(false), 2000);
+          setIsCapturing(false);
+          return;
+        } catch (error) {
+          // User cancelled or share failed; fall back to download.
+          if ((error as Error).name === 'AbortError') {
+            setIsCapturing(false);
+            return;
+          }
+        }
+      }
       
-      // Always use download approach - most reliable across devices
+      // Fallback: downloads folder
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -101,7 +158,7 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
                    border border-fire-medium/30 text-fire-medium hover:text-fire-bright
                    transition-all duration-200 text-[10px] uppercase tracking-wider
                    disabled:opacity-50 disabled:cursor-not-allowed"
-        title="Save Image"
+        title="Share / Save Image"
       >
         {isCapturing ? (
           <div className="w-3 h-3 border border-fire-medium border-t-transparent rounded-full animate-spin" />
@@ -110,7 +167,7 @@ export const ShareButton = ({ targetRef, characterName, className }: ShareButton
         ) : (
           <Download className="w-3 h-3" />
         )}
-        <span>Save Image</span>
+        <span>Share / Save</span>
       </button>
     </div>
   );
