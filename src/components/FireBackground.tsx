@@ -379,22 +379,12 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
 
       {/* Rising fire embers - spawn from bottom, fade as they rise */}
       {embers.map((ember) => {
-        // Intense embers fade in/out based on intensity level
+        // Intense embers fade in/out based on intensity level - this is the ONLY dynamic property
         const isIntenseEmber = ember.isIntenseOnly;
-        const emberOpacity = isIntenseEmber ? Math.min(1, intensityLevel * 2) : 1;
+        const emberOpacity = isIntenseEmber ? Math.min(1, intensityLevel * 2.5) : 1;
         
-        const dynamicSize = ember.size * (1 + intensityLevel * 0.5);
-        const glowMultiplier = 1 + intensityLevel * 1.2;
-        
-        // Intense embers use faster, more aggressive animations
-        const baseAnimation = ember.id % 2 === 0 ? 'rise-ember' : 'rise-ember-alt';
-        const intenseAnimation = ember.id % 2 === 0 ? 'rise-ember-intense' : 'rise-ember-intense-alt';
-        const animation = isIntenseEmber ? intenseAnimation : baseAnimation;
-        
-        // Faster duration for intense embers
-        const duration = isIntenseEmber 
-          ? ember.duration * (0.6 - intensityLevel * 0.2)
-          : ember.duration;
+        // All other properties are FIXED to prevent animation restarts
+        const animation = ember.id % 2 === 0 ? 'rise-ember' : 'rise-ember-alt';
         
         return (
           <div
@@ -403,16 +393,16 @@ export const FireBackground = ({ isIntense = false }: FireBackgroundProps) => {
             style={{
               left: `${ember.x}%`,
               top: `${ember.startY}%`,
-              width: `${dynamicSize}px`,
-              height: `${dynamicSize}px`,
-              backgroundColor: `hsl(${25 + ember.id % 15}, 100%, ${60 + intensityLevel * 12}%)`,
-              boxShadow: emberOpacity > 0.01 ? `
-                0 0 ${ember.size * 2 * glowMultiplier}px hsl(30, 100%, 55%),
-                0 0 ${ember.size * 4 * glowMultiplier}px hsl(25, 95%, 45%),
-                0 0 ${ember.size * 6 * glowMultiplier}px hsl(20, 90%, 35%)
-              ` : 'none',
+              width: `${ember.size}px`,
+              height: `${ember.size}px`,
+              backgroundColor: `hsl(${25 + ember.id % 15}, 100%, 65%)`,
+              boxShadow: `
+                0 0 ${ember.size * 2}px hsl(30, 100%, 55%),
+                0 0 ${ember.size * 4}px hsl(25, 95%, 45%),
+                0 0 ${ember.size * 6}px hsl(20, 90%, 35%)
+              `,
               opacity: emberOpacity,
-              animation: `${animation} ${duration}s ease-out infinite`,
+              animation: `${animation} ${ember.duration}s ease-out infinite`,
               animationDelay: `${ember.delay}s`,
               visibility: emberOpacity < 0.01 ? 'hidden' : 'visible',
             }}
