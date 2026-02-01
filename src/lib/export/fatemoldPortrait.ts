@@ -196,11 +196,11 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.stroke();
   currentY += 50;
 
-  // Appearance box
+  // Appearance box - expanded to fill more space
   const boxX = cardX + 24;
   const boxW = cardW - 48;
   const boxY = currentY;
-  const boxH = outH - boxY - cardY + 140;
+  const boxH = outH - boxY - 100; // Extend closer to bottom
 
   // Box background
   ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
@@ -211,19 +211,25 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.lineWidth = 2;
   ctx.strokeRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2);
 
+  // Calculate content height to center it vertically
+  const titleHeight = 50;
+  const rowHeight = 110;
+  const totalRows = 3;
+  const contentHeight = titleHeight + (totalRows * rowHeight);
+  const contentStartY = boxY + (boxH - contentHeight) / 2;
+
   // Appearance title
   ctx.fillStyle = theme.primary;
   ctx.font = "18px 'Press Start 2P', monospace";
-  drawCenteredText(ctx, "APPEARANCE", outW / 2, boxY + 50);
+  drawCenteredText(ctx, "APPEARANCE", outW / 2, contentStartY + 25);
 
-  // Detail rows in 2 columns with larger fonts
+  // Detail rows in 2 columns with larger fonts - centered vertically
   const d = character.details;
   const colPad = 36;
   const colWidth = (boxW - colPad * 3) / 2;
   const leftX = boxX + colPad;
   const rightX = boxX + colPad * 2 + colWidth;
-  const rowHeight = 100;
-  let rowY = boxY + 100;
+  let rowY = contentStartY + titleHeight + 20;
 
   // Row 1: Gender / Build
   drawDetailRow(ctx, "Gender", d.gender, leftX, rowY, colWidth, theme);
