@@ -1,9 +1,9 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import html2canvas from "html2canvas";
 import { Share2, Download, Check } from "lucide-react";
 
 interface ShareButtonProps {
-  targetRef: React.RefObject<HTMLDivElement>;
+  targetRef: React.RefObject<HTMLDivElement | null>;
   characterName: string;
   gameName: string;
   className?: string;
