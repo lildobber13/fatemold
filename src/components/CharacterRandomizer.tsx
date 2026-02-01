@@ -98,13 +98,13 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
         </PixelCard>
       </div>
 
-      {/* Share Buttons - only show when character exists */}
-      {character && !isRolling && (
+      {/* Share Buttons - always render when character exists to prevent layout shift */}
+      {character && (
         <ShareButton
           gameName={game.name}
           character={character}
           characterName={character.name}
-          className="animate-fade-in"
+          className={isRolling ? "opacity-40 pointer-events-none" : "animate-fade-in"}
         />
       )}
 
