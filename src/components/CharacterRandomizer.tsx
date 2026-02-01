@@ -68,7 +68,7 @@ export const CharacterRandomizer = ({ onRollingChange }: CharacterRandomizerProp
         <img 
           src={fatemoldLogo} 
           alt="Fatemold" 
-          className="h-16 md:h-20 mx-auto mb-3 drop-shadow-lg"
+          className="h-24 md:h-32 mx-auto mb-3 drop-shadow-lg"
           style={{ imageRendering: 'pixelated' }}
         />
         <h2 className="text-[8px] text-parchment-dark uppercase tracking-widest">
