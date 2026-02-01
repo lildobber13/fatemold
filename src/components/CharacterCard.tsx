@@ -55,12 +55,24 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
 
       {/* Preferred Weapon/Magic */}
       {character.equipment && (
-        <div className="text-center pb-2 border-b border-wood-light">
+        <div className="text-center pb-2">
           <p className="text-[8px] text-parchment-dark uppercase tracking-wider mb-1">
             {getEquipmentLabel(character.equipment.weaponType)}
           </p>
           <p className="text-xs text-fire-medium">
             {character.equipment.weapon}
+          </p>
+        </div>
+      )}
+
+      {/* Starting Item */}
+      {character.equipment?.startingItem && (
+        <div className="text-center pb-2 border-b border-wood-light">
+          <p className="text-[8px] text-parchment-dark uppercase tracking-wider mb-1">
+            Starting Item
+          </p>
+          <p className="text-xs text-parchment">
+            {character.equipment.startingItem}
           </p>
         </div>
       )}

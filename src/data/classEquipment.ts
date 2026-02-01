@@ -3,6 +3,7 @@
 export interface ClassEquipment {
   weapon: string;
   weaponType: 'melee' | 'ranged' | 'magic' | 'hybrid';
+  startingItem?: string;
 }
 
 // Weapon pools - all viable weapons a class can effectively use
@@ -10,7 +11,81 @@ export interface ClassWeaponPool {
   defaultWeapon: string;
   defaultType: 'melee' | 'ranged' | 'magic' | 'hybrid';
   weapons: Array<{ weapon: string; weaponType: 'melee' | 'ranged' | 'magic' | 'hybrid' }>;
+  startingItem?: string;
 }
+
+// Starting items for each class by game
+export const classStartingItems: Record<string, Record<string, string>> = {
+  demonsSouls: {
+    "Soldier": "Crescent Moon Grass",
+    "Knight": "Unknown Hero's Soul",
+    "Hunter": "Light Arrows",
+    "Priest": "Talisman of God",
+    "Magician": "Fragrant Ring",
+    "Wanderer": "Crescent Moon Grass",
+    "Barbarian": "Crescent Moon Grass",
+    "Thief": "Assassin's Mask",
+    "Temple Knight": "Talisman of God",
+    "Royalty": "Fragrant Ring",
+  },
+  darkSouls1: {
+    "Warrior": "Humanity",
+    "Knight": "Humanity",
+    "Wanderer": "Humanity",
+    "Thief": "Master Key",
+    "Bandit": "Humanity",
+    "Hunter": "Humanity",
+    "Sorcerer": "Sorcerer's Catalyst",
+    "Pyromancer": "Pyromancy Flame",
+    "Cleric": "Talisman",
+    "Deprived": "Humanity",
+  },
+  darkSouls2: {
+    "Warrior": "Lifegem",
+    "Knight": "Lifegem",
+    "Swordsman": "Lifegem",
+    "Bandit": "Lifegem",
+    "Cleric": "Sacred Chime",
+    "Sorcerer": "Sorcerer's Staff",
+    "Explorer": "Aromatic Ooze",
+    "Deprived": "Handmaid's Ladle",
+  },
+  darkSouls3: {
+    "Knight": "Ember",
+    "Mercenary": "Ember",
+    "Warrior": "Ember",
+    "Herald": "Way of White Corona",
+    "Thief": "Black Firebomb",
+    "Assassin": "Spook Spell",
+    "Sorcerer": "Young Dragon Ring",
+    "Pyromancer": "Great Swamp Ring",
+    "Cleric": "Morne's Ring",
+    "Deprived": "Ember",
+  },
+  bloodborne: {
+    "Milquetoast": "Blood Vials",
+    "Lone Survivor": "Blood Vials",
+    "Troubled Childhood": "Blood Vials",
+    "Violent Past": "Blood Vials",
+    "Professional": "Blood Vials",
+    "Military Veteran": "Blood Vials",
+    "Noble Scion": "Blood Vials",
+    "Cruel Fate": "Blood Vials",
+    "Waste of Skin": "Blood Vials",
+  },
+  eldenRing: {
+    "Vagabond": "Golden Seed",
+    "Warrior": "Golden Seed",
+    "Hero": "Golden Seed",
+    "Bandit": "Golden Seed",
+    "Astrologer": "Glintstone Pebble",
+    "Prophet": "Catch Flame",
+    "Samurai": "Fire Arrows",
+    "Prisoner": "Magic Glintblade",
+    "Confessor": "Urgent Heal",
+    "Wretch": "Golden Seed",
+  },
+};
 
 export const classWeaponPools: Record<string, Record<string, ClassWeaponPool>> = {
   demonsSouls: {
@@ -747,13 +822,19 @@ export const getClassEquipment = (gameKey: string, className: string): ClassEqui
 // NEW: Get a random weapon from the pool for experienced players
 export const getRandomClassEquipment = (gameKey: string, className: string): ClassEquipment => {
   const gamePools = classWeaponPools[gameKey];
+  const startingItem = classStartingItems[gameKey]?.[className];
+  
   if (gamePools && gamePools[className]) {
     const pool = gamePools[className];
     const randomIndex = Math.floor(Math.random() * pool.weapons.length);
-    return pool.weapons[randomIndex];
+    const weapon = pool.weapons[randomIndex];
+    return {
+      ...weapon,
+      startingItem,
+    };
   }
   // Fallback
-  return { weapon: "Fists", weaponType: "melee" };
+  return { weapon: "Fists", weaponType: "melee", startingItem };
 };
 
 // Get display label based on weapon type

@@ -124,6 +124,7 @@ export const renderFatemoldPortraitCanvas = async ({
   const dividerHeight = 60;
   const classSectionHeight = 130;
   const weaponSectionHeight = 110;
+  const startingItemHeight = character.equipment.startingItem ? 80 : 0;
   const appearanceTitleHeight = 60;
   const appearanceRowHeight = 70;
   const appearanceRows = 3;
@@ -131,7 +132,7 @@ export const renderFatemoldPortraitCanvas = async ({
   const appearanceBoxHeight = appearanceTitleHeight + (appearanceRows * appearanceRowHeight) + appearanceBoxPadding;
   
   const totalContentHeight = cardPad + gameNameHeight + charNameHeight + dividerHeight + 
-                             classSectionHeight + weaponSectionHeight + dividerHeight + 
+                             classSectionHeight + weaponSectionHeight + startingItemHeight + dividerHeight + 
                              appearanceBoxHeight + cardPad + 24;
 
   const cardW = 960;
@@ -202,6 +203,19 @@ export const renderFatemoldPortraitCanvas = async ({
   ctx.font = "24px 'Press Start 2P', monospace";
   drawCenteredText(ctx, character.equipment.weapon, outW / 2, currentY);
   currentY += 60;
+
+  // Starting Item section (if exists)
+  if (character.equipment.startingItem) {
+    ctx.fillStyle = theme.mutedForeground;
+    ctx.font = "16px 'Press Start 2P', monospace";
+    drawCenteredText(ctx, "STARTING ITEM", outW / 2, currentY);
+    currentY += 50;
+
+    ctx.fillStyle = theme.foreground;
+    ctx.font = "20px 'Press Start 2P', monospace";
+    drawCenteredText(ctx, character.equipment.startingItem, outW / 2, currentY);
+    currentY += 30;
+  }
 
   // Divider before appearance
   ctx.strokeStyle = divGradient;
