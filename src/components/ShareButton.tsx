@@ -5,11 +5,10 @@ import { Download, Check } from "lucide-react";
 interface ShareButtonProps {
   targetRef: React.RefObject<HTMLDivElement | null>;
   characterName: string;
-  gameName: string;
   className?: string;
 }
 
-export const ShareButton = ({ targetRef, characterName, gameName, className }: ShareButtonProps) => {
+export const ShareButton = ({ targetRef, characterName, className }: ShareButtonProps) => {
   const [isCapturing, setIsCapturing] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
