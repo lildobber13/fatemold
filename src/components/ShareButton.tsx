@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import html2canvas from "html2canvas";
 import { Download, Check } from "lucide-react";
 
 interface ShareButtonProps {
-  targetRef: React.RefObject<HTMLDivElement | null>;
+  targetRef: RefObject<HTMLDivElement | null>;
   characterName: string;
   className?: string;
 }
