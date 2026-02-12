@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { gamesData } from "@/data/gameData";
 
 interface GameSelectorProps {
@@ -5,7 +6,7 @@ interface GameSelectorProps {
   onSelectGame: (gameKey: string) => void;
 }
 
-export const GameSelector = ({ selectedGame, onSelectGame }: GameSelectorProps) => {
+export const GameSelector = memo(({ selectedGame, onSelectGame }: GameSelectorProps) => {
   return (
     <div className="relative">
       <label className="block text-xs text-parchment-dark mb-3 uppercase tracking-wider">
@@ -47,4 +48,6 @@ export const GameSelector = ({ selectedGame, onSelectGame }: GameSelectorProps) 
       </div>
     </div>
   );
-};
+});
+
+GameSelector.displayName = "GameSelector";

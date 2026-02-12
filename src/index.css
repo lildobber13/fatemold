@@ -5,9 +5,6 @@
   font-display: swap;
 }
 
-/* Fantasy display font for titles */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -143,109 +140,33 @@
   }
 }
 
+/* Core animations */
 @keyframes fireGlow {
-  0% {
-    opacity: 0.6;
-    filter: brightness(0.9);
-  }
-  50% {
-    opacity: 0.8;
-    filter: brightness(1.1);
-  }
-  100% {
-    opacity: 0.7;
-    filter: brightness(1);
-  }
+  0% { opacity: 0.6; filter: brightness(0.9); }
+  50% { opacity: 0.8; filter: brightness(1.1); }
+  100% { opacity: 0.7; filter: brightness(1); }
 }
 
 @keyframes fireFlicker {
-  0%, 100% {
-    transform: translateY(0) scaleY(1);
-  }
-  50% {
-    transform: translateY(-2px) scaleY(1.02);
-  }
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.02); }
 }
 
 @keyframes pulse-ember {
-  0%, 100% {
-    box-shadow: 0 0 20px hsl(var(--fire-medium) / 0.5);
-  }
-  50% {
-    box-shadow: 0 0 40px hsl(var(--fire-bright) / 0.7);
-  }
-}
-
-@keyframes float-spark {
-  0% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-40px) scale(0);
-    opacity: 0;
-  }
-}
-
-@keyframes float-dust {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 0.7;
-  }
-  100% {
-    transform: translate(10px, -10px) scale(0.8);
-    opacity: 0.3;
-  }
-}
-
-@keyframes float-ember {
-  0% {
-    transform: translateY(0) translateX(0) scale(1);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  50% {
-    transform: translateY(-30vh) translateX(15px) scale(0.8);
-    opacity: 0.7;
-  }
-  90% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: translateY(-60vh) translateX(-10px) scale(0.3);
-    opacity: 0;
-  }
-}
-
-@keyframes fire-flicker {
-  0% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 1;
-  }
+  0%, 100% { box-shadow: 0 0 20px hsl(var(--fire-medium) / 0.5); }
+  50% { box-shadow: 0 0 40px hsl(var(--fire-bright) / 0.7); }
 }
 
 /* Fire text write-in animation */
 @keyframes fire-char-burn {
   0% {
     color: hsl(45 100% 70%);
-    text-shadow: 
-      0 0 20px hsl(30 100% 60%),
-      0 0 40px hsl(25 100% 50%),
-      0 -5px 20px hsl(15 100% 45%);
+    text-shadow: 0 0 20px hsl(30 100% 60%), 0 0 40px hsl(25 100% 50%), 0 -5px 20px hsl(15 100% 45%);
     transform: scale(1.2);
   }
   50% {
     color: hsl(35 100% 60%);
-    text-shadow: 
-      0 0 15px hsl(28 100% 55%),
-      0 0 30px hsl(20 90% 45%);
+    text-shadow: 0 0 15px hsl(28 100% 55%), 0 0 30px hsl(20 90% 45%);
     transform: scale(1.1);
   }
   100% {
@@ -257,14 +178,10 @@
 
 @keyframes fire-glow-pulse {
   0%, 100% {
-    text-shadow: 
-      0 0 10px hsl(var(--fire-medium) / 0.6),
-      0 0 20px hsl(var(--fire-dark) / 0.4);
+    text-shadow: 0 0 10px hsl(var(--fire-medium) / 0.6), 0 0 20px hsl(var(--fire-dark) / 0.4);
   }
   50% {
-    text-shadow: 
-      0 0 15px hsl(var(--fire-bright) / 0.8),
-      0 0 30px hsl(var(--fire-medium) / 0.5);
+    text-shadow: 0 0 15px hsl(var(--fire-bright) / 0.8), 0 0 30px hsl(var(--fire-medium) / 0.5);
   }
 }
 
@@ -285,4 +202,80 @@
 
 .fire-text-glow {
   animation: fire-glow-pulse 2s ease-in-out infinite;
+}
+
+/* FireBackground flame edge animations */
+@keyframes flame-edge-1 {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) scaleY(1); }
+  25% { opacity: 0.7; transform: translateX(-45%) scaleY(1.3); }
+  50% { opacity: 0.5; transform: translateX(-55%) scaleY(0.9); }
+  75% { opacity: 0.8; transform: translateX(-50%) scaleY(1.2); }
+}
+
+@keyframes flame-edge-2 {
+  0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleY(1.1); }
+  33% { opacity: 0.8; transform: translateX(-40%) scaleY(1.4); }
+  66% { opacity: 0.4; transform: translateX(-60%) scaleY(0.8); }
+}
+
+@keyframes flame-edge-3 {
+  0%, 100% { opacity: 0.6; transform: translateY(-50%) scaleX(1); }
+  30% { opacity: 0.4; transform: translateY(-40%) scaleX(1.3); }
+  60% { opacity: 0.8; transform: translateY(-55%) scaleX(0.9); }
+}
+
+@keyframes flame-edge-4 {
+  0%, 100% { opacity: 0.5; transform: translateY(-50%) scaleX(1.2); }
+  50% { opacity: 0.7; transform: translateY(-50%) scaleX(0.8); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; filter: blur(30px); }
+  50% { opacity: 0.9; filter: blur(40px); }
+}
+
+@keyframes glow-pulse-slow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.8; }
+}
+
+/* Ember rise animations */
+@keyframes rise-ember {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  5% { opacity: 0.9; }
+  15% { opacity: 1; }
+  40% { transform: translateY(-30vh) translateX(8px) scale(0.7); opacity: 0.7; }
+  70% { transform: translateY(-55vh) translateX(-5px) scale(0.4); opacity: 0.35; }
+  100% { transform: translateY(-80vh) translateX(6px) scale(0.15); opacity: 0; }
+}
+
+@keyframes rise-ember-alt {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  5% { opacity: 0.85; }
+  20% { opacity: 1; transform: translateY(-18vh) translateX(-6px) scale(0.85); }
+  50% { transform: translateY(-40vh) translateX(10px) scale(0.55); opacity: 0.5; }
+  80% { transform: translateY(-65vh) translateX(-3px) scale(0.25); opacity: 0.2; }
+  100% { transform: translateY(-85vh) translateX(4px) scale(0.1); opacity: 0; }
+}
+
+@keyframes rise-ember-intense {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translateY(-25vh) translateX(12px) scale(0.8); opacity: 0.85; }
+  60% { transform: translateY(-50vh) translateX(-8px) scale(0.5); opacity: 0.5; }
+  100% { transform: translateY(-90vh) translateX(5px) scale(0.1); opacity: 0; }
+}
+
+@keyframes rise-ember-intense-alt {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  10% { opacity: 1; transform: translateY(-8vh) translateX(-10px) scale(0.95); }
+  40% { transform: translateY(-35vh) translateX(15px) scale(0.65); opacity: 0.7; }
+  70% { transform: translateY(-60vh) translateX(-6px) scale(0.35); opacity: 0.3; }
+  100% { transform: translateY(-95vh) translateX(8px) scale(0.08); opacity: 0; }
+}
+
+/* LogoGlow breathing animation */
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.7; filter: blur(25px); }
+  50% { opacity: 0.9; filter: blur(30px); }
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import { type GameClass, type GameData, type CharacterDetails } from "@/data/gameData";
 import { type ClassEquipment, getEquipmentLabel } from "@/data/classEquipment";
 import { FireText } from "./FireText";
@@ -14,14 +14,26 @@ interface CharacterCardProps {
   isRolling: boolean;
 }
 
-const DetailItem = ({ label, value }: { label: string; value: string }) => (
+const DetailItem = memo(({ label, value }: { label: string; value: string }) => (
   <div className="flex justify-between items-center py-1 border-b border-wood-dark/30 last:border-0 gap-2">
     <span className="text-[8px] text-parchment-dark uppercase tracking-wider shrink-0">{label}</span>
     <span className="text-[9px] text-parchment text-right truncate">{value}</span>
   </div>
-);
+));
+DetailItem.displayName = "DetailItem";
 
 export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps) => {
+  // Hooks MUST be called before any early return
+  const [animationKey, setAnimationKey] = useState(0);
+  const [prevCharName, setPrevCharName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (character && character.name !== prevCharName) {
+      setAnimationKey(prev => prev + 1);
+      setPrevCharName(character.name);
+    }
+  }, [character, prevCharName]);
+
   if (!character) {
     return (
       <div className="text-center py-12">
@@ -32,17 +44,6 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
       </div>
     );
   }
-
-  // Track when we have a new character for animation
-  const [animationKey, setAnimationKey] = useState(0);
-  const [prevCharName, setPrevCharName] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (character && character.name !== prevCharName) {
-      setAnimationKey(prev => prev + 1);
-      setPrevCharName(character.name);
-    }
-  }, [character, prevCharName]);
 
   return (
     <div className={`space-y-4 ${isRolling ? 'opacity-50' : 'opacity-100'} transition-opacity duration-200`}>
@@ -126,7 +127,6 @@ export const CharacterCard = ({ character, game, isRolling }: CharacterCardProps
           </div>
         </div>
       )}
-
     </div>
   );
 };
