@@ -1,19 +1,8 @@
-export const LogoGlow = () => {
+import { memo } from "react";
+
+export const LogoGlow = memo(() => {
   return (
     <div className="absolute inset-0 pointer-events-none overflow-visible">
-      <style>{`
-        @keyframes glow-breathe {
-          0%, 100% { 
-            opacity: 0.7;
-            filter: blur(25px);
-          }
-          50% { 
-            opacity: 0.9;
-            filter: blur(30px);
-          }
-        }
-      `}</style>
-      
       {/* Main edge glow - follows logo shape */}
       <div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -45,4 +34,6 @@ export const LogoGlow = () => {
       />
     </div>
   );
-};
+});
+
+LogoGlow.displayName = "LogoGlow";

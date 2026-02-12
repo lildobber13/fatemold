@@ -1,11 +1,11 @@
-import { ReactNode } from "react";
+import { ReactNode, memo } from "react";
 
 interface PixelCardProps {
   children: ReactNode;
   className?: string;
 }
 
-export const PixelCard = ({ children, className = "" }: PixelCardProps) => {
+export const PixelCard = memo(({ children, className = "" }: PixelCardProps) => {
   return (
     <div 
       className={`
@@ -34,4 +34,6 @@ export const PixelCard = ({ children, className = "" }: PixelCardProps) => {
       </div>
     </div>
   );
-};
+});
+
+PixelCard.displayName = "PixelCard";
